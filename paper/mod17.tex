@@ -111,14 +111,16 @@ the first is exactly \(s\cdot53887/3686400000\), about
 \sect{Two passes and their blocking costs}\label{sec:passes}
 \noindent Place a site \(v=(x,y)\) at
 \(p_v=((x+1/2)/n,(y+1/2)/n)\). Visit the sites satisfying
-\(x+4y\equiv0\pmod{17}\) in pass \(\A\), then the other sixteen
+\mbox{\(x+4y\equiv0\pmod{17}\)} in pass \(\A\), then the other sixteen
 residue classes in pass \(\B\). Within each pass use increasing values
 of a continuous clock \(T(p_v)\), breaking ties lexicographically.
 The clock is affine and nonconstant on each of the two triangles of
 every cell, with diagonal from lower left to upper right.
 
 Fix \(K\) and nonnegative fields \(X,Y\), each constant on every cell
-\([i/K,(i+1)/K)\times[j/K,(j+1)/K)\), \(0\le i,j<K\).
+\[
+ [i/K,(i+1)/K)\times[j/K,(j+1)/K),\qquad 0\le i,j<K.
+\]
 This convention fixes boundary values pointwise. Set both fields to
 zero off \([0,1)^2\). For a fixed scale \(s>0\) take
 \[
@@ -131,7 +133,7 @@ zero off \([0,1)^2\). For a fixed scale \(s>0\) take
 \]
 Indeed each complete block of 17 consecutive sites in a row contains
 one site of \(\A\). With \(K\) fixed, rounding the cell boundaries and
-counting the incomplete blocks changes the sum by \(O(1)\).
+counting the incomplete blocks changes the sum~by~\(O(1)\).
 
 \lead{The discrete criterion.}
 For a lattice line \(L\) put \(A_L=\sum_{v\in L}m_v\). For each receiver
@@ -209,7 +211,6 @@ For \(\A\) the ordinary and special fields \(f\) are \(X_{<p_v}\)
 and \(17X_{<p_v}\). For \(\B\) they are \(X+Y_{<p_v}\) and
 \(17Y_{<p_v}/16\). Squaring costs \(O(1/(nh)+1/n^2)\) per direction
 of height \(h\), hence \(O(1)\) in total over \(O(h)\) directions at each height.
-
 For an angular interval \(I\) and a direction class \(E\) (ordinary
 or special), primitive directions satisfy
 \[
@@ -239,7 +240,7 @@ time ties occur at finitely many parameters. On closed arcs avoiding
 the exceptions convergence is uniform. The remaining arcs have arbitrarily
 small limiting measure and the chords are bounded. Hence along this
 subsequence \(\limsup R_v/\log n\le s^2K_\sigma(p)\), using
-\((17+17^2)/18=17\) and \((17/16)^2/18=289/4608\).
+\((17+17^2)/18=17\) and \mbox{\((17/16)^2/18=289/4608\)}.
 Every subsequence has such a further subsequence. The strict
 uniform bounds therefore give a single \(\epsilon>0\) in~\eqref{eq:sweep}.
 \end{proof}
@@ -257,7 +258,7 @@ southwest-to-northeast diagonal in every cell. All indices start at zero.
 \begin{proposition}[Integer refinement]\label{prop:clock}
 For any positive integer \(r\), split each cell into \(r^2\) congruent
 squares. There are integer vertex times on the refined grid whose
-interpolant is exactly \(H'=rH-b\), for any fixed integer \(b\).
+interpolant is exactly \mbox{\(H'=rH-b\)}, for any fixed integer \(b\).
 Copying the old densities to the subcells preserves the full line
 loads and both blocking costs at every receiver.
 \end{proposition}
@@ -582,11 +583,11 @@ triangle bounds and the scope of the computational assumption.
 
 \lead{Slope intervals.}
 In four charts obtained by reflection and coordinate exchange, let
-\(0\le m\le1\) be slope. The factor \(1+m^2\) from squaring Euclidean
-length cancels the Jacobian in \(\dd\theta=\dd m/(1+m^2)\).
+\mbox{\(0\le m\le1\)} be slope. The factor \(1+m^2\) from squaring Euclidean
+length cancels the Jacobian in \mbox{\(\dd\theta=\dd m/(1+m^2)\)}.
 It suffices to integrate squared projected lengths. A receiver
 triangle \(P\) lies in one affine piece of the clock. In barycentric
-coordinates \(\lambda_i\) on \(P\), both position and time are affine.
+coordinates \(\lambda_i\) on \(P\), both position and time~are~affine.
 
 M83 bounds the projected chord on \(P\) by a barycentric combination
 of three nonnegative envelopes. For whole source cells the slope
@@ -642,7 +643,7 @@ Y7 & 198&8\,662&6\,546&256&0\\
 passes go to all four children. With \(R\) roots, \(V\) visits and
 \(L\) leaves, \(V=R+4(V-L)\) checks the counts. Coverage also requires
 that the children partition the parent and each accepted bound hold
-throughout its triangle.
+throughout~its~triangle.
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 Lemma~\ref{lem:local} transfers the M85 pass-\(\A\) bound everywhere
@@ -651,7 +652,7 @@ The first local computation covers the remaining receivers of Y77.
 Proposition~\ref{prop:clock} preserves both estimates under doubling.
 Applying Lemma~\ref{lem:local} again and then the second local computation
 covers all of Y7. The largest of the four bounds in
-Section~\ref{sec:angles} is \(q_*\).
+Section~\ref{sec:angles}~is~\(q_*\).
 
 Take \(s=1.00000073888263036\) exactly, as in~\cite{tail}. Define
 \[
@@ -715,20 +716,20 @@ both tables, verifies line loads and checks log arithmetic. Replace
 \texttt{WORK} by the path it prints. The second command also verifies
 the chord and interior sum of Proposition~\ref{prop:strip}.
 \begin{quote}\small\ttfamily
-python3 -B verify.py quick\\
-python3 -B paper/check.py WORK
+\verb|python3 -B verify.py quick|\\
+\verb|python3 -B paper/check.py WORK|
 \end{quote}
 \noindent A full replay requires a C++20 compiler with signed 128-bit
 integers. To recompute the angular bounds from the roots, run
 \begin{quote}\small\ttfamily
-python3 -B verify.py full --threads 3
+\verb|python3 -B verify.py full --threads 3|
 \end{quote}
 \noindent The quick check omits this traversal. No random seed is used.
 The full replay and diagnostic runs are documented in~\cite{audit}.
 
 \lead{Acknowledgements.}
 We use the fields and interval methods of radon\_spectrist and
-Prellberg's late update. Codex assisted with code, calculations and
+\mbox{Prellberg's late update}. Codex assisted with code, calculations and
 writing. A separate Astra review identified the need to specify
 cellwise constancy in Lemma~\ref{lem:reduce}.
 
