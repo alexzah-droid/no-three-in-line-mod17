@@ -56,16 +56,17 @@ sweep for the no-three-in-line problem\par}
 \noindent{\large Alexander Zakharov}\quad{\small\itshape Independent researcher}
 \par\bigskip
 \noindent\textbf{Abstract.}
-A change confined to the end of an ordered sweep affects only later
-receivers. Refining the grid can, however, change the order itself. We give an integer
-refinement rule that preserves every comparison, including ties. Applied
-to the mod-17 construction of radon\_spectrist, it lets us reuse a coarse
-certificate and check a seven-cell correction at twice the grid resolution. The second
-check starts from 198 receiver triangles. The resulting conditional lower bound
-for the asymptotic density is strictly above \(1.568334667657704\).
-We also exhibit a limitation of local search. With the interior \(92\times92\) block of a specified \(96\times96\) table
-held fixed up to scale, arbitrary changes in the two outer strips cannot
-reach \(1.57\), even under unrestricted subdivision.
+Changing the second-pass density late in a sweep preserves the blocking
+costs of earlier receivers. We give an integer grid refinement that
+preserves the sweep order, including ties. For the mod-17 construction
+of radon\_spectrist this lets us reuse a coarse certificate and check
+a seven-cell correction at twice the resolution, starting from 198
+receiver triangles. The resulting conditional lower bound for
+\(\liminf D(n)/n\) exceeds \(1.568334667657704\).
+We also show a limitation of local search. If both fields of the
+\(96\times96\) table Y77 are fixed up to a common scale on the inner
+\(92\times92\) square, the mod-17 line constraints keep the mass below
+\(1.57\) however finely the two outer strips are subdivided.
 \par\bigskip
 \noindent Let \(D(n)\) be the largest size of a subset of
 \(\grid=\{0,\ldots,n-1\}^2\) with no three collinear points, and let
@@ -116,9 +117,10 @@ of a continuous clock \(T(p_v)\), breaking ties lexicographically.
 The clock is affine and nonconstant on each of the two triangles of
 every cell, with diagonal from lower left to upper right.
 
-Let \(X,Y\) be nonnegative bounded densities on half-open cells of a
-fixed \(K\times K\) grid, extended by zero off \([0,1)^2\). Write \(s>0\) for the common scale. The
-target masses are
+Fix \(K\) and nonnegative fields \(X,Y\), each constant on every cell
+\([i/K,(i+1)/K)\times[j/K,(j+1)/K)\), \(0\le i,j<K\).
+This convention fixes boundary values pointwise. Set both fields to
+zero off \([0,1)^2\). For a fixed scale \(s>0\) take
 \[
  m_v=\begin{cases}
  17sX(p_v)/n & (v\in\A),\\
@@ -154,7 +156,7 @@ the full line test we use
   X+Y&\text{otherwise}.
  \end{cases}
 \]
-The required uniform bound is \(s\lineload_d<2\) with a fixed margin.
+Require \(s\lineload_d<2\) with a fixed margin for every line \(\ell\parallel d\).
 
 \lead{Earlier sites.}
 Let \(L_f(p,\theta)\) denote the Euclidean chord integral through \(p\)
@@ -173,10 +175,10 @@ a change to \(Y\) can leave both costs unchanged at an early receiver.
 
 \newpage
 \sect{From chords to discrete pairs}\label{sec:reduce}
-\noindent We spell out the uniformity step in the reduction of
-\cite[Section 3]{dual} for the fixed triangulations used here. The
-argument uses compactness of the receiver square, so the clock and the
-number of cells must be fixed before taking \(n\) to infinity.
+\noindent We give the uniformity argument for the reduction
+of~\cite[Section 3]{dual}. Fix the cellwise constant fields, clock,
+triangulation and scale of Section~\ref{sec:passes} before letting
+\(n\) tend to infinity.
 
 \begin{lemma}\label{lem:reduce}
 If the full line tests have uniform slack and
@@ -184,11 +186,12 @@ If the full line tests have uniform slack and
 then \eqref{eq:sweep} holds for some fixed \(\epsilon>0\).
 \end{lemma}
 \begin{proof}
-A line meets \(O(K)\) cells, and the lattice spacing in direction \(d\)
-is \(\|d\|_2/n\). Counting complete blocks of 17 in each interval gives
+A line meets \(O(K)\) cells. Its sites are \(\|d\|_2/n\) apart.
+Within a cell the masses, including zeros, repeat every 17 steps.
+Counting complete blocks and bounding the two end pieces gives
 \(A_L=s\lineload_d(f,\ell)+O_K(n^{-1})\), uniformly in \(d,\ell\).
-A line on a cell boundary uses the designated half-open strip.
-Constants below may depend on the fixed table.
+A line on a cell boundary uses the designated strip. Constants may
+depend on the table.
 
 Choose one orientation per direction in \([0,\pi)\) and put
 \(h(d)=\max(|a|,|b|)\). Count directions with \(h(d)\le n\).
@@ -197,15 +200,15 @@ line through \(v\) in direction \(d\). Then \(R_v\le\frac12\sum_d B_d^2\).
 Exclude directions parallel to cell edges, diagonals or level sets of
 any affine clock piece. These finitely many directions contribute
 \(O(1)\) by the full line bound. In all other directions a line
-meets \(O(K)\) clock pieces, each with a single earlier interval
-and at most one tie. The same block count gives
+meets \(O(K)\) pieces. On each, the strict clock prefix is an interval
+and at most one site ties. Counting blocks separately on each side gives
 \[
  B_d=sL_f(p_v,\theta_d)/\|d\|_2+O_K(n^{-1}).
 \]
 For \(\A\) the ordinary and special fields \(f\) are \(X_{<p_v}\)
 and \(17X_{<p_v}\). For \(\B\) they are \(X+Y_{<p_v}\) and
-\(17Y_{<p_v}/16\). The total error after squaring is \(O(1)\),
-since only \(O(h)\) directions have height \(h\).
+\(17Y_{<p_v}/16\). Squaring costs \(O(1/(nh)+1/n^2)\) per direction
+of height \(h\), hence \(O(1)\) in total over \(O(h)\) directions at each height.
 
 For an angular interval \(I\) and a direction class \(E\) (ordinary
 or special), primitive directions satisfy
@@ -520,16 +523,16 @@ Field & \(h_0\) & Tested & Maximum for \(h<h_0\) & Bound for \(h\ge h_0\)\\
 The same maximum holds for M85 and Y77.
 
 \begin{proposition}[An outer-strip bound]\label{prop:strip}
-In coarse coordinates keep both Y77 fields on \([0,92)^2\) up to
-one common multiplier \(\alpha\ge0\). Elsewhere allow arbitrary
-nonnegative integrable densities with defined line loads. Under the
-mod-17 line tests with upper limit \(2\), their total mass satisfies
+Let \(U,V\) be nonnegative integrable fields on the unit square, with
+scale absorbed. On \([0,92/96)^2\) require \((U,V)=\alpha(X,Y)_{\Yc}\)
+pointwise for one \(\alpha\ge0\). If the loads of Section~\ref{sec:passes}
+for \(U,V\) with \(s=1\) exist and are at most \(2\), then
 \[
- \m\le\frac{774469433}{493437648}<1.569538595483 .
+ \m:=\int_{\sq}(U+V)\le\frac{774469433}{493437648}<1.569538595483 .
 \]
 \end{proposition}
 \begin{proof}
-The special chord \(5x+3y=175\) lies entirely in the fixed region.
+In coarse grid units the chord \(5x+3y=175\) lies in the fixed square.
 Its direction \((3,-5)\) satisfies \(3+4(-5)=-17\). Parametrize by
 \((3t,175/3-5t)\), \(0\le t\le175/15\). Every cell crossing occurs at
 a multiple of \(1/15\). Evaluating \(17X\) at the 175 midpoints and
@@ -616,12 +619,13 @@ leave the interior uncontrolled.
 
 \newpage
 \sect{Closing the certificate}\label{sec:close}
-\noindent A receiver triangle that fails the current test is divided
-into four similar triangles. Here \(D\) is the linear subdivision of
-a density cell, unrelated to \(D(n)\). Symmetry under transposition
-halves the angular domain of receivers. For the two local computations
-we enumerate both orientations on the full square at \(D=4\), retain
-triangles with maximum clock above the cutoff and halve the count.
+\noindent Transposition preserves \(X,Y,T\) and permutes chord angles
+by a measure-preserving reflection. Thus both costs are symmetric.
+M83 covers \(x\le y\) using all four angular charts.
+Each cell side is split into \(D\) parts, initially \(8\) for M85 and
+\(4\) for the local runs. The latter test only pass \(\B\), keeping
+root triangles whose maximum time strictly exceeds the cutoff. Counting
+on the full square gives \(3\,614\) and \(396\), twice the root counts below.
 
 \begin{center}\small
 \begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
@@ -634,11 +638,11 @@ Y7 & 198&8\,662&6\,546&256&0\\
 \bottomrule
 \end{tabular*}
 \end{center}
-\noindent The counts satisfy \(V=R+4(V-L)\) for \(R\) roots,
-\(V\) visited nodes and \(L\) leaves. This tests the accounting.
-Coverage of the domain also requires that the four children really
-partition their parent and that accepted bounds apply on the whole
-triangle. These requirements are part of the angular hypothesis.
+\noindent Each pass is accepted separately on a triangle. Any unresolved
+passes go to all four children. With \(R\) roots, \(V\) visits and
+\(L\) leaves, \(V=R+4(V-L)\) checks the counts. Coverage also requires
+that the children partition the parent and each accepted bound hold
+throughout its triangle.
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 Lemma~\ref{lem:local} transfers the M85 pass-\(\A\) bound everywhere
@@ -671,13 +675,11 @@ Taking the lower limit gives the rational number in the theorem.
 \end{proof}
 
 \lead{Extent of the checks.}
-The recorded Linux replay~\cite{audit} starts all three trees from
-their roots and matches the 24 level summaries apart from timing.
-A separate diagnostic run widened accumulators. At four selected
-addresses, 560 interval comparisons were checked with an alternative
-geometric calculation. This sample does not cover the whole tree.
-In particular, the theorem remains conditional on the angular
-calculation, including rounding and the absence of implementation errors.
+The Linux replay~\cite{audit} from the roots matches all 24 level
+summaries apart from timing. A diagnostic run used wider accumulators.
+An alternative geometric calculation made 560 interval comparisons
+at four addresses. These samples leave the uniform angular estimates,
+including their rounding, as hypotheses.
 
 \newpage
 \sect{Exact inputs and reproduction}\label{sec:data}
@@ -707,8 +709,8 @@ entries of Section~\ref{sec:patch}.
 \end{center}
 
 \lead{Reproduction.}
-In the accompanying repository~\cite{repo} use Python 3.9 or later
-with curl. The first command checks the pinned inputs, regenerates
+From the root of revision \texttt{f23cced} of~\cite{repo} use Python 3.9+
+and curl. The first command checks the pinned inputs, regenerates
 both tables, verifies line loads and checks log arithmetic. Replace
 \texttt{WORK} by the path it prints. The second command also verifies
 the chord and interior sum of Proposition~\ref{prop:strip}.
@@ -725,10 +727,10 @@ python3 -B verify.py full --threads 3
 The full replay and diagnostic runs are documented in~\cite{audit}.
 
 \lead{Acknowledgements.}
-The construction uses the mod-17 fields and interval machinery
-of radon\_spectrist and Prellberg's idea of a late update. Codex
-assisted with implementation, calculations, checks and preparation
-of the manuscript.
+We use the fields and interval methods of radon\_spectrist and
+Prellberg's late update. Codex assisted with code, calculations and
+writing. A separate Astra review identified the need to specify
+cellwise constancy in Lemma~\ref{lem:reduce}.
 
 \begingroup\small
 \begin{thebibliography}{9}
@@ -744,7 +746,7 @@ of the manuscript.
 \href{https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/c6e3a84531843ae1889be87dad06ce40acc25dfb/prime-tail}{Prime-tail certificate}, revision \texttt{c6e3a84}.
 \bibitem{repo} A. Zakharov.
 \emph{Mod-17 witnesses Y77 and Y7}.
-\href{\repo/tree/603faa900565de0855144cc49f7862f08b783a2d}{Code, patches and arithmetic checks}, revision \texttt{603faa9}.
+\href{\repo/tree/f23cced479550905fac2022cc55a6f9851a43ca3}{Code, patches and arithmetic checks}, revision \texttt{f23cced}.
 \bibitem{audit} A. Zakharov.
 \emph{Mod-17 verification notes}.
 \href{\repo/blob/15bcb335952313f8edf883a1bf3697d626270d7b/docs/AUDIT.md}{Replays and diagnostics} and
