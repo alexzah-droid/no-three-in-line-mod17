@@ -5,6 +5,7 @@ import json
 import math
 import re
 import sys
+import ranges
 
 if not __debug__:
     raise SystemExit("Run without -O")
@@ -164,12 +165,12 @@ def tree(name, rows):
     while expected:
         assert pos+1 < len(rows), "truncated level"
         n = ns[min((pos-8)//2, len(ns)-1)]
-        assert rows[pos] == f"D {d} N {n} count {expected}"
+        assert rows[pos] == f"D {d} N {n} count {expected}", "level header"
         match = re.fullmatch(
             r"accepted (\d+) digest (\d+) remaining (\d+) stage0 (\d+) stage1 (\d+) "
             r"stage_digest (\d+) worst_unaccepted_K0 (\d+/[1-9]\d*) worst_unaccepted_K1 (\d+/[1-9]\d*)",
             rows[pos+1])
-        assert match
+        assert match, "level fields"
         ok, digest, rem, a, b, stage_digest = map(int, match.groups()[:6])
         assert max(digest, stage_digest) < 2**64, "digest outside uint64"
         limit = Q(1) if name == "base" else Q(999999999, 10**9)
@@ -178,14 +179,14 @@ def tree(name, rows):
             assert worst < 2, "outside verified ratio range"
         if name == "base" and d >= 256:
             assert b == 0, "stage B cannot continue past D=256"
-        assert ok+rem == expected and max(a, b) <= rem <= a+b
+        assert ok+rem == expected and max(a, b) <= rem <= a+b, "balance"
         if name != "base":
             assert a == 0 and b == rem
         total += expected
         acc += ok
         expected, d, pos = rem*4, d*2, pos+2
     assert (total, acc, d//2) == (nodes, leaves, last_d)
-    assert pos < len(rows) and rows[pos+1:] == ["PASS "+tag]
+    assert pos < len(rows) and rows[pos+1:] == ["PASS "+tag], "final status"
     match = re.fullmatch(
         f"triangles {total} leaves {acc} max_D {last_d} remaining 0 "
         r"K0_accepted_ub (\d+/[1-9]\d*) K1_accepted_ub (\d+/[1-9]\d*)", rows[pos])
@@ -230,6 +231,8 @@ def run(work):
     m85 = table(base / "m85_p17_cert_final_96.dat", 96)
     y77 = table(work / "y77.dat", 96)
     y7 = table(work / "y7.dat", 192)
+    for label, data in (("base", m85), ("y77", y77), ("y7", y7)):
+        ranges.check(label, data)
     changes("y77", m85, y77, 1, 77, 35651, 1980001, 1980001)
     changes("y7", y77, y7, 2, 7, 24047, 2131900, 2131975)
     logs = {"base": normalize(base / "replays/h4_ubsan_32t_replay.log"),

@@ -25,6 +25,14 @@ jobs:
       - name: Record limiting addresses and check subdivisions
         if: contains(github.event.head_commit.message, '[trace]')
         run: python3 -u -B code/trace.py all --threads 4
+      - name: Check controls, arithmetic and first levels
+        if: contains(github.event.head_commit.message, '[full]')
+        run: |
+          set -eu
+          python3 -B code/check_controls.py "$RUNNER_TEMP"
+          python3 -B code/polygon.py
+          python3 -B verify.py quick --work-root "$RUNNER_TEMP"
+          python3 -B verify.py smoke --threads 4 --work-root "$RUNNER_TEMP"
       - name: Replay original verifiers from roots
         if: contains(github.event.head_commit.message, '[full]')
         run: |
