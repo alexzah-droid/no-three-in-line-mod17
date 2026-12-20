@@ -23,7 +23,7 @@ The 1.568... figure is **our conditional candidate**. It is not a result taken f
 2. The two-pass mod-17 reduction of radon_spectrist (DualverseAI), applied to the refined grid.
 3. Four uniform angular upper bounds (interval verifier M83 and our local reruns). Their coverage and rounding direction are checked only by our programs and by the upstream ones. Several replays of the same algorithm do not rule out a common error in the geometry.
 
-No Lean proof exists for this result. See [docs/CONDITIONS.md](docs/CONDITIONS.md) for what would be needed to remove each condition.
+The uniformity argument (Lemma 2) and the passage to the liminf are our own arguments in the preprint and also await independent checking. We have not formalised this result in Lean. See [docs/CONDITIONS.md](docs/CONDITIONS.md) for what would be needed to remove each condition.
 
 ## Please check (open questions)
 
@@ -45,7 +45,7 @@ cd no-three-in-line-mod17
 git rev-parse HEAD
 sha256sum -c SHA256SUMS            # shasum -a 256 -c on macOS
 python3 -B verify.py quick         # Python 3.9+, curl; regenerates the tables and the arithmetic
-python3 -B paper/check_source.py   # numbers, theorem fraction, margins and figure recomputed from mod17.tex
+python3 -B paper/check_source.py   # main numbers, theorem fraction, margins and figure recomputed from, or matched against, mod17.tex
 ```
 
 `verify.py full --threads 3` additionally recomputes the angular bounds from the roots (C++20 compiler with 128-bit integers). The `codex/mod17-paper-polish` branch is used until the pull requests are merged; afterwards use `main`. Read the downloaded code before running it: the manifest checks integrity of a revision, not authorship.

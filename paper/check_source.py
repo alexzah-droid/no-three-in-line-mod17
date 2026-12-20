@@ -72,8 +72,24 @@ def verify_numbers(tex):
     # Section 7: root counts and the 2x relation to the half-square counts.
     require("3\\,614" in tex or "3 614" in flat or "3614" in flat, "root count Y77")
     require(Fraction(3614, 2) == 1807 and 396 // 2 == 198, "half counts")
-    # Reproduction: the pinned revision.
-    require("5c12997" in tex and "f23cced" not in tex, "pinned revision")
+    # Numbers read from the prose and from the table of Section 7.
+    gain_text = re.search(r"about \\\(([0-9.]+)\\times10\^\{-5\}\\\)", flat)
+    require(gain_text and abs(gain - Fraction(gain_text.group(1)) / 10**5) < Fraction(1, 2 * 10**8),
+            "printed gain in the text")
+    net = re.search(r"net gain is \\\((\d+)\\\) fine units", flat)
+    require(net and int(net.group(1)) == 5781504647 - 4 * 1445370150 == 24047, "net gain in the text")
+    require(re.search(r"4\\cdot1445370150\+24047=5781504647", flat), "net gain identity in the text")
+    require(len(re.findall(r"retained the candidate of gain \\\(24047\\\)", flat)) == 1, "retained gain")
+    ratios = re.findall(r"(\d+)/1250", flat) + re.findall(r"\\frac\{(\d+)\}\{1250\}", flat)
+    require(len(ratios) >= 3 and set(ratios) == {"2499"}, "largest bound in the text")
+    # The root counts are recomputed independently in check.py. The text must agree with them.
+    require("on the full square gives \\(3614\\) and \\(396\\)" in flat, "full-square root counts")
+    require(re.search(r"Y77 & 1807&159975&120433&256&0", flat) and
+            re.search(r"Y7 & 198&8662&6546&256&0", flat), "tree table")
+    require("starting from 198 receiver triangles" in flat, "root count in the abstract")
+    # Reproduction: the pinned revision, short and full.
+    full = "5c12997f2ad237419aa78bff6ef6600098395376"
+    require(full in tex and tex.count("5c12997") >= 3 and "f23cced" not in tex, "pinned revision")
 
 
 def atan_sum(q, count):
@@ -121,4 +137,4 @@ if __name__ == "__main__":
     verify(source)
     verify_numbers(source)
     print("PASS 43 + 5 orbits and 77 + 7 signed cells in Figure 1")
-    print("PASS numbers, theorem fraction, margins and strip cap recomputed from the text")
+    print("PASS main numbers of the note recomputed from, or matched against, the text")
