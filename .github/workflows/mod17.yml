@@ -1,4 +1,4 @@
-name: R002 pinned v2 replay
+name: R002 clean audit from main
 on:
   push:
     branches: [codex/r002-v2-recheck-15bcb33]
@@ -18,16 +18,17 @@ jobs:
       MODE: ${{ matrix.mode }}
       CXX: clang++
     steps:
-      - name: Fetch the public target in a clean directory
+      - name: Fetch refs/heads/main in a clean directory
         shell: bash
         run: |
           set -euo pipefail
           git init -q
-          git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$TARGET"
+          git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$TARGET"
           test -z "$(git status --porcelain)"
           echo "PINNED $(git rev-parse HEAD) SERVICE $GITHUB_SHA MODE $MODE"
+          echo "FETCHED refs/heads/main $(git rev-parse HEAD) TREE $(git rev-parse 'HEAD^{tree}')"
           sha256sum -c SHA256SUMS
           python3 --version
           clang++ --version
@@ -75,6 +76,14 @@ jobs:
           if test "$MODE" = trace; then
             grep '^ADDRESS ' "$out" > "$RUNNER_TEMP/addresses.txt"
             cmp logs/audit/addresses.txt "$RUNNER_TEMP/addresses.txt"
+            start=$(date +%s%N)
+            python3 -u -B code/geometry.py "$RUNNER_TEMP/addresses.txt" --work-root "$RUNNER_TEMP" | tee "$RUNNER_TEMP/geom.out"
+            echo "GEOMETRY elapsed_ns $(($(date +%s%N)-start))"
+            g=$(sed -n 's/^WORK //p' "$RUNNER_TEMP/geom.out")
+            for name in y71 y771 base0 base1; do
+              cmp "$g/$name.samples" "logs/audit/$name.samples"
+              sha256sum "$g/$name.samples"
+            done
           fi
           test "$(git rev-parse HEAD)" = "$TARGET"
           test -z "$(git status --porcelain)"
