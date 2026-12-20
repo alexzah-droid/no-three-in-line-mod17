@@ -72,6 +72,22 @@ def instrument(text):
     edit(first, "size_t before=state.next.size();\n                "+first)
     edit(last, last+CHILDREN)
     edit("return state.complete ? 0 : 1;", OUTPUT + "return state.complete ? 0 : 1;")
+    # Accumulate all three scores at all three vertices in signed 128-bit.
+    # Summands are nonnegative. Check before ANY conversion or use in a ratio.
+    edit("using Scores = array<Triple,3>;",
+         "using WideTriple = array<W,3>; using Scores = array<WideTriple,3>;")
+    edit("Triple& result) const {", "WideTriple& result) const {")
+    edit("for (I& value : result)", "for (W& value : result)")
+    edit("W maximum(const Triple&", "template<class T> W maximum(const array<T,3>&")
+    edit("for (I v:field)", "for (W v:field)")
+    edit("for (I v : res[f])", "for (W v : res[f])")
+    edit("for (W v : res[f]) cout << ' ' << v;", "for (W v : res[f]) cout << ' ' << decimal(v);")
+    edit("        return res;", """
+        for (const auto& field:res) for (W v:field)
+            require(v>=0 && v<=numeric_limits<I>::max(), "score exceeds int64");
+        return res;""")
+    edit("Ratio r=res.bounds[f];", """Ratio r=res.bounds[f];
+                    require(r.num>=0 && r.den>0 && r.num<2*r.den, "ratio range");""")
     return text
 
 
@@ -91,7 +107,7 @@ def run(work, label, threads):
     if label == "base":
         ns = ns[:-1]
     command = [str(exe), data, str(threads), str(d), str(ns[0]),
-               str({"base":8192,"y77":4096,"y7":2048}[label]),
+               str(audit.SPECS[label][5]),
                "--schedule", ",".join(map(str, ns))]
     log = work / (label+".log")
     peaks = work / (label+".max")
