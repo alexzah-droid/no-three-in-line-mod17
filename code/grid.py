@@ -20,13 +20,16 @@ def apply(p,f,out):
     patch=json.loads(Path(f).read_text())
     seen=set()
     for i,j,h in patch:
-        assert all(type(v)==int for v in (i,j,h)) and 0<=i<=j<K and (i,j) not in seen and h
+        assert all(type(v)==int for v in (i,j,h)), "non-integer"
+        assert 0<=i<=j<K, "transposed or outside"
+        assert (i,j) not in seen, "duplicate"
+        assert h, "zero change"
         for a,b in {(i,j),(j,i)}:
             seen.add((a,b))
             y[a][b]+=h
-            assert y[a][b]>=0
+            assert y[a][b]>=0, "negative"
     cut=min(t[i+a][j+b] for i,j in seen for a in range(2) for b in range(2))
-    assert cut>=2131900
+    assert cut>=2131900, "early"
     m=sum(map(sum,x+y))
     print("cells",len(seen),"cut",cut,"twice original time",cut+offset,"mass",m,"gain",m-4*1445370150)
     with Path(out).open('x') as file:

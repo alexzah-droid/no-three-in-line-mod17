@@ -29,14 +29,17 @@ def main():
     parser.add_argument("mode", choices=["quick", "smoke", "refined", "parent", "tails", "base", "full"])
     parser.add_argument("--source", type=Path, help="Local copy of lower-bound-1.5682883")
     parser.add_argument("--threads", type=int, default=2, choices=range(1, 5))
-    parser.add_argument("--work-root", type=Path, help="Parent for a new run directory")
+    parser.add_argument("--work-root", type=Path, help="Existing, writable parent for a new run directory")
     args = parser.parse_args()
     manifest()
     sys.path.insert(0, str(ROOT / "code"))
     import audit
     import prepare
     from controls import controls
-    work = Path(tempfile.mkdtemp(prefix="mod17-", dir=args.work_root)).resolve()
+    try:
+        work = Path(tempfile.mkdtemp(prefix="mod17-", dir=args.work_root)).resolve()
+    except OSError as err:
+        parser.error(f"--work-root {args.work_root or '(system temp)'}: {err.strerror}")
     print("WORK", work, flush=True)
     prepare.prepare(args.source, work)
     audit.run(work)
@@ -55,7 +58,8 @@ def main():
         subprocess.run([os.environ.get("CXX", "clang++"), "-std=c++20", "-O3",
                         "-ftrapv", "-pthread", cpp, "-o", str(exe)], cwd=work, check=True)
         d, ns, *_ = audit.SPECS[label]
-        stop = {"base": 8192, "y77": 4096, "y7": 2048}[label]
+        # Never continue past the certified range on a divergent run.
+        stop = audit.SPECS[label][5]
         # M83 doubles the last N up to 16384 after a supplied schedule ends.
         if label == "base":
             ns = ns[:-1]
@@ -71,11 +75,11 @@ def main():
         got = audit.normalize(log)
         ref = audit.normalize(reference)
         if smoke:
-            assert run.returncode == 1 and got[:10] == ref[:10]
-            assert got[-1] == "INCOMPLETE causal" and not any(r.startswith("PASS") for r in got)
+            audit.smoke_result(label, got, ref, run.returncode)
             print("OK first level only, expected INCOMPLETE", label)
         else:
-            assert run.returncode == 0 and got == ref, f"Replay mismatch: {log}"
+            assert run.returncode == 0, f"Replay exit {run.returncode}: {log}"
+            audit.compare_replay(got, ref)
             audit.tree(label, got)
             print("PASS replay matches all non-timing lines", label, flush=True)
     print("DONE", args.mode)
