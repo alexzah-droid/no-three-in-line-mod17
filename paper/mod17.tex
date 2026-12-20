@@ -63,6 +63,9 @@ of radon\_spectrist this lets us reuse a coarse certificate and check
 a seven-cell correction at twice the resolution, starting from 198
 receiver triangles. The resulting conditional lower bound for
 \(\liminf D(n)/n\) exceeds \(1.568334667657704\).
+The bound is conditional on external hypotheses, and it is not claimed as
+a published record. The hypotheses and five points for independent
+checking are listed at the end of Section~8.
 We also show a limitation of local search. If both fields of the
 \(96\times96\) table Y77 are fixed up to a common scale on the inner
 \(92\times92\) square, the mod-17 line constraints keep the mass below
@@ -94,7 +97,7 @@ A common error in the angular verifier could survive all of them.
 \begin{center}\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrr@{}}
 \toprule
-Construction & Grid & Unscaled mass & Strict lower bound\\
+Construction & Grid & Unscaled mass & Conditional strict lower bound\\
 \midrule
 Prellberg~\cite{tail} & \(96^2\) & \(1445362690/921600000\) & \(1.568320049862615\)\\
 Y77 & \(96^2\) & \(1445370150/921600000\) & \(1.568328144486651\)\\
@@ -709,8 +712,23 @@ entries of Section~\ref{sec:patch}.
 \end{tabular*}
 \end{center}
 
+\lead{Status and points for independent checking.}
+The result is conditional. It rests on (i)~the ordered-sweep criterion~\cite{pre},
+(ii)~the two-pass reduction of~\cite{dual} applied to the refined grid, and
+(iii)~the uniform angular upper bounds of Section~\ref{sec:angles}, whose
+coverage and rounding direction are checked only by our own programs and by
+those of~\cite{dual}. It is not an unconditional bound and it is not a published
+record. We would be grateful for a check of the following points.
+\begin{enumerate}\small
+\item Whether Theorem~2 of~\cite{pre} applies to the fixed two-pass construction after refinement.
+\item Whether the uniformity argument in Lemma~\ref{lem:reduce} is sufficient when the maximising receiver varies.
+\item Whether the M85 and Y77 estimates are inherited under the exact clock change of Proposition~\ref{prop:clock} and the repeated localisation.
+\item Whether the M83 majorants transfer to the whole region of refined triangles (the main open point).
+\item Whether Proposition~\ref{prop:strip} is a useful restriction on further local search.
+\end{enumerate}
+
 \lead{Reproduction.}
-From the root of revision \texttt{f23cced} of~\cite{repo} use Python 3.9+
+From the root of revision \texttt{5c12997} of~\cite{repo} use Python 3.9+
 and curl. The first command checks the pinned inputs, regenerates
 both tables, verifies line loads and checks log arithmetic. Replace
 \texttt{WORK} by the path it prints. The second command also verifies
@@ -728,8 +746,12 @@ integers. To recompute the angular bounds from the roots, run
 The full replay and diagnostic runs are documented in~\cite{audit}.
 
 \lead{Acknowledgements.}
-We use the fields and interval methods of radon\_spectrist and
-\mbox{Prellberg's late update}. Codex assisted with code, calculations and
+We build on the work of others. The mod-17 sweep, the M85 table and the
+interval verifier M83 are due to radon\_spectrist~\cite{dual}, whose proof
+credits the time function (the clock) to Alswek123.
+We thank T. Prellberg for the ordered-sweep criterion~\cite{pre}, for his
+certificate tooling and for the late update~\cite{tail}, which this note
+reuses as the starting point. Codex assisted with code, calculations and
 writing. A separate Astra review identified the need to specify
 cellwise constancy in Lemma~\ref{lem:reduce}.
 
@@ -747,7 +769,7 @@ cellwise constancy in Lemma~\ref{lem:reduce}.
 \href{https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/c6e3a84531843ae1889be87dad06ce40acc25dfb/prime-tail}{Prime-tail certificate}, revision \texttt{c6e3a84}.
 \bibitem{repo} A. Zakharov.
 \emph{Mod-17 witnesses Y77 and Y7}.
-\href{\repo/tree/f23cced479550905fac2022cc55a6f9851a43ca3}{Code, patches and arithmetic checks}, revision \texttt{f23cced}.
+\href{\repo/tree/5c12997f2ad237419aa78bff6ef6600098395376}{Code, patches and arithmetic checks}, revision \texttt{5c12997} (pinned verification kit, including the strict root-count check).
 \bibitem{audit} A. Zakharov.
 \emph{Mod-17 verification notes}.
 \href{\repo/blob/15bcb335952313f8edf883a1bf3697d626270d7b/docs/AUDIT.md}{Replays and diagnostics} and
