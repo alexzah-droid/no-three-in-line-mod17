@@ -1,0 +1,54 @@
+name: R002 verification
+on:
+  push:
+    branches: [audit/mod17-v2]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: contains(github.event.head_commit.message, '[trace]') || contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[samples]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Fetch this public commit without credentials
+        run: |
+          set -eu
+          git init -q
+          git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          sha256sum -c SHA256SUMS
+          python3 --version
+          clang++ --version
+          nproc
+      - name: Record limiting addresses and check subdivisions
+        if: contains(github.event.head_commit.message, '[trace]')
+        run: python3 -u -B code/trace.py all --threads 4
+      - name: Check controls, arithmetic and first levels
+        if: contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[samples]')
+        run: |
+          set -eu
+          python3 -B code/check_controls.py "$RUNNER_TEMP"
+          python3 -B code/polygon.py
+          python3 -B verify.py quick --work-root "$RUNNER_TEMP"
+          python3 -B verify.py smoke --threads 4 --work-root "$RUNNER_TEMP"
+      - name: Recompute and compare the four polygon samples
+        if: contains(github.event.head_commit.message, '[samples]')
+        run: |
+          set -euo pipefail
+          python3 -u -B code/geometry.py logs/audit/addresses.txt --work-root "$RUNNER_TEMP" | tee "$RUNNER_TEMP/geometry.out"
+          work=$(sed -n 's/^WORK //p' "$RUNNER_TEMP/geometry.out")
+          for name in base1 base0 y771 y71; do
+            cmp "logs/audit/$name.samples" "$work/$name.samples"
+            sha256sum "logs/audit/$name.samples"
+          done
+          test -z "$(git status --porcelain)"
+      - name: Replay original verifiers from roots
+        if: contains(github.event.head_commit.message, '[full]')
+        run: |
+          set -euo pipefail
+          python3 -B verify.py full --threads 4 --work-root "$RUNNER_TEMP" | tee "$RUNNER_TEMP/full.out"
+          work=$(sed -n 's/^WORK //p' "$RUNNER_TEMP/full.out")
+          cat "$work/y7.log" "$work/y77.log" "$work/base.log"
+          test -z "$(git status --porcelain)"

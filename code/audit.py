@@ -5,6 +5,7 @@ import json
 import math
 import re
 import sys
+import ranges
 
 if not __debug__:
     raise SystemExit("Run without -O")
@@ -114,38 +115,87 @@ def line(field, special):
 
 
 def normalize(path):
-    return [re.sub(r" (?:elapsed_ns|elapsed_s|ms/tri) [0-9.]+", "", r)
-            for r in path.read_text().splitlines() if not re.fullmatch(r"elapsed_ns [0-9]+", r)]
+    return normalize_lines(path.read_text(encoding="ascii").splitlines())
+
+
+def normalize_lines(raw):
+    """Only the timing grammar printed by M83, in its two fixed positions."""
+    assert len(raw) >= 14 and raw[-4].startswith("triangles ")
+    rows = []
+    for i, line in enumerate(raw):
+        if i in (len(raw)-3, len(raw)-1):
+            assert re.fullmatch(r"elapsed_ns [0-9]+", line), "summary timing"
+            continue
+        if line.startswith("accepted "):
+            match = re.fullmatch(
+                r"(accepted .+ stage_digest [0-9]+)"
+                r" elapsed_ns [0-9]+ elapsed_s [0-9]+\.[0-9]{3} ms/tri [0-9]+\.[0-9]{3}"
+                r"( worst_unaccepted_K0 .+)", line)
+            assert match, "level timing"
+            line = match[1]+match[2]
+        assert not any(token in line for token in ("elapsed_", "ms/tri")), "stray timing"
+        rows.append(line)
+    return rows
+
+
+def compare_replay(got, reference):
+    """Compare every non-timing field, including both diagnostic hashes."""
+    assert len(got) == len(reference), "different replay length"
+    for i, (actual, expected) in enumerate(zip(got, reference), 1):
+        assert actual == expected, f"replay mismatch at normalized line {i}: {actual!r} != {expected!r}"
+
+
+def smoke_result(name, got, reference, status):
+    assert status == 1 and len(got) == 12, "expected exactly one incomplete level"
+    compare_replay(got[:10], reference[:10])
+    assert got[-1] == "INCOMPLETE causal"
+    expected = {
+        "y7": "triangles 198 leaves 21 max_D 4 remaining 177 K0_accepted_ub 0/1 "
+              "K1_accepted_ub 1473781991534760294541816/1474560000000000000000000",
+        "y77": "triangles 1807 leaves 0 max_D 4 remaining 1807 K0_accepted_ub 0/1 K1_accepted_ub 0/1",
+    }
+    assert got[10] == expected[name], "inconsistent smoke summary"
 
 
 def tree(name, rows):
+    """Check structure and arithmetic. Use compare_replay for equality to a run."""
     d, ns, expected, nodes, leaves, last_d, tag = SPECS[name]
     total = acc = 0
     pos = 8
     while expected:
+        assert pos+1 < len(rows), "truncated level"
         n = ns[min((pos-8)//2, len(ns)-1)]
-        assert rows[pos] == f"D {d} N {n} count {expected}"
+        assert rows[pos] == f"D {d} N {n} count {expected}", "level header"
         match = re.fullmatch(
-            r"accepted (\d+) digest \d+ remaining (\d+) stage0 (\d+) stage1 (\d+) "
-            r"stage_digest \d+ worst_unaccepted_K0 (\d+/\d+) worst_unaccepted_K1 (\d+/\d+)",
+            r"accepted (\d+) digest (\d+) remaining (\d+) stage0 (\d+) stage1 (\d+) "
+            r"stage_digest (\d+) worst_unaccepted_K0 (\d+/[1-9]\d*) worst_unaccepted_K1 (\d+/[1-9]\d*)",
             rows[pos+1])
-        assert match
-        ok, rem, a, b = map(int, match.groups()[:4])
-        assert ok+rem == expected and max(a, b) <= rem <= a+b
+        assert match, "level fields"
+        ok, digest, rem, a, b, stage_digest = map(int, match.groups()[:6])
+        assert max(digest, stage_digest) < 2**64, "digest outside uint64"
+        limit = Q(1) if name == "base" else Q(999999999, 10**9)
+        for count, worst in zip((a, b), map(Q, match.groups()[6:])):
+            assert (worst >= limit if count else worst == 0), "unresolved bound"
+            assert worst < 2, "outside verified ratio range"
+        if name == "base" and d >= 256:
+            assert b == 0, "stage B cannot continue past D=256"
+        assert ok+rem == expected and max(a, b) <= rem <= a+b, "balance"
         if name != "base":
             assert a == 0 and b == rem
         total += expected
         acc += ok
         expected, d, pos = rem*4, d*2, pos+2
     assert (total, acc, d//2) == (nodes, leaves, last_d)
-    assert rows[pos+1:] == ["PASS "+tag]
+    assert pos < len(rows) and rows[pos+1:] == ["PASS "+tag], "final status"
     match = re.fullmatch(
         f"triangles {total} leaves {acc} max_D {last_d} remaining 0 "
-        r"K0_accepted_ub (\d+/\d+) K1_accepted_ub (\d+/\d+)", rows[pos])
+        r"K0_accepted_ub (\d+/[1-9]\d*) K1_accepted_ub (\d+/[1-9]\d*)", rows[pos])
     assert match
     u, v = map(Q, match.groups())
     assert 0 <= u < 1 and 0 < v < 1
-    if name != "base":
+    if name == "base":
+        assert u > 0
+    else:
         assert u == 0 and v < Q(999999999, 10**9)
     print(name, "tree", total, acc, last_d, "bounds", u, v)
     return u, v
@@ -181,12 +231,14 @@ def run(work):
     m85 = table(base / "m85_p17_cert_final_96.dat", 96)
     y77 = table(work / "y77.dat", 96)
     y7 = table(work / "y7.dat", 192)
+    for label, data in (("base", m85), ("y77", y77), ("y7", y7)):
+        ranges.check(label, data)
     changes("y77", m85, y77, 1, 77, 35651, 1980001, 1980001)
     changes("y7", y77, y7, 2, 7, 24047, 2131900, 2131975)
     logs = {"base": normalize(base / "replays/h4_ubsan_32t_replay.log"),
             "y77": normalize(ROOT / "logs/y77.log"), "y7": normalize(ROOT / "logs/y7.log")}
-    assert logs["base"] == normalize(base / "replays/cert_full_replay.log")
-    assert logs["y7"] == normalize(ROOT / "logs/replay-y7.log")
+    compare_replay(logs["base"], normalize(base / "replays/cert_full_replay.log"))
+    compare_replay(logs["y7"], normalize(ROOT / "logs/replay-y7.log"))
     m0, a = inspect("base", m85, logs["base"])
     m1, b = inspect("y77", y77, logs["y77"])
     m2, c = inspect("y7", y7, logs["y7"])
