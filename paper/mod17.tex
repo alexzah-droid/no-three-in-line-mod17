@@ -1,0 +1,754 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=26mm,bottom=25mm,headheight=15pt,headsep=13pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,graphicx}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{174862}
+\definecolor{teal}{HTML}{006C70}
+\definecolor{rust}{HTML}{A74320}
+\definecolor{ash}{HTML}{526671}
+\definecolor{paper}{HTML}{EDF3F5}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,
+  pdftitle={Local refinement of a two-pass mod-17 sweep for the no-three-in-line problem},
+  pdfauthor={Alexander Zakharov},pdfsubject={Combinatorics, conditional lower bound}}
+\urlstyle{same}
+\makeatletter
+\def\ps@note{\def\@oddhead{\small\sffamily\color{ash}Alexander Zakharov\hfil
+  Local refinement of a mod-17 sweep}\let\@evenhead\@oddhead
+  \def\@oddfoot{\small\sffamily\color{ash}Preprint\enspace / \enspace 20 December 2026\hfil\thepage}
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\newcommand{\sect}[1]{\refstepcounter{section}\pdfbookmark[1]{#1}{sectiontext\thesection}%
+ \par\noindent{\color{ink}\sffamily\bfseries\Large\thesection\quad #1}\par\nobreak\medskip}
+\newcommand{\lead}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\newcommand{\repo}{https://github.com/alexzah-droid/no-three-in-line-mod17}
+\newcommand{\upstream}{https://github.com/dualverse-ai/no-three-in-line}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\grid}{G_n}
+\newcommand{\sq}{[0,1]^2}
+\newcommand{\A}{\mathsf{A}}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\lineload}{\mathcal L}
+\newcommand{\m}{\mathcal M}
+\newcommand{\Yc}{\mathrm{Y77}}
+\newcommand{\Yf}{\mathrm{Y7}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.1em}
+\renewcommand{\arraystretch}{1.12}
+\linespread{1.05}
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\noindent{\small\sffamily\color{teal}\bfseries COMBINATORICS\hfill PREPRINT\enspace / \enspace 20 DECEMBER 2026}
+\par\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.8pt}}
+\par\vspace{10pt}
+{\raggedright\color{ink}\fontsize{22}{26}\selectfont\bfseries
+\noindent Local refinement of a two-pass mod-17\\
+sweep for the no-three-in-line problem\par}
+\vspace{9pt}
+\noindent{\large Alexander Zakharov}\quad{\small\itshape Independent researcher}
+\par\bigskip
+\noindent\textbf{Abstract.}
+A change confined to the end of an ordered sweep affects only later
+receivers. Refining the grid can, however, change the order itself. We give an integer
+refinement rule that preserves every comparison, including ties. Applied
+to the mod-17 construction of radon\_spectrist, it lets us reuse a coarse
+certificate and check a seven-cell correction at twice the grid resolution. The second
+check starts from 198 receiver triangles. The resulting conditional lower bound
+for the asymptotic density is strictly above \(1.568334667657704\).
+We also exhibit a limitation of local search. With the interior \(92\times92\) block of a specified \(96\times96\) table
+held fixed up to scale, arbitrary changes in the two outer strips cannot
+reach \(1.57\), even under unrestricted subdivision.
+\par\bigskip
+\noindent Let \(D(n)\) be the largest size of a subset of
+\(\grid=\{0,\ldots,n-1\}^2\) with no three collinear points, and let
+\(C=\liminf_{n\to\infty}D(n)/n\). Our starting point is the M85 table
+of radon\_spectrist~\cite{dual}. Prellberg's late correction~\cite{tail}
+suggests separating the cost of checking an improvement from that of
+checking the entire table.
+
+\begin{theorem}[Conditional lower bound]\label{thm:main}
+Assume the ordered-sweep criterion of Prellberg~\cite[Theorem 2]{pre}
+and the validity of the uniform angular upper bounds specified in
+Section~\ref{sec:angles} for the three finite computations. Then
+\[
+  C\ \ge\ \frac{144537722971334025348082073}{92160000000000000000000000}
+     \ >\ 1.568334667657704 .
+\]
+\end{theorem}
+
+\noindent The computation uses the two-pass reduction of~\cite{dual}.
+Sections~1--2 give the fixed-grid argument used here. The principal
+computational assumption concerns coverage and upper rounding over
+whole triangles of receivers. Agreement of replays checks reproducibility.
+A common error in the angular verifier could survive all of them.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrr@{}}
+\toprule
+Construction & Grid & Unscaled mass & Strict lower bound\\
+\midrule
+Prellberg~\cite{tail} & \(96^2\) & \(1445362690/921600000\) & \(1.568320049862615\)\\
+Y77 & \(96^2\) & \(1445370150/921600000\) & \(1.568328144486651\)\\
+Y7 after Y77 & \(192^2\) & \(5781504647/3686400000\) & \(1.568334667657704\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent The first two rows are distinct modifications of M85. With the common
+scale \(s\) of Section~\ref{sec:close}, the gain of the last row over
+the first is exactly \(s\cdot53887/3686400000\), about
+\(1.462\times10^{-5}\). This comparison refers to the specified tables only.
+
+\newpage
+\sect{Two passes and their blocking costs}\label{sec:passes}
+\noindent Place a site \(v=(x,y)\) at
+\(p_v=((x+1/2)/n,(y+1/2)/n)\). Visit the sites satisfying
+\(x+4y\equiv0\pmod{17}\) in pass \(\A\), then the other sixteen
+residue classes in pass \(\B\). Within each pass use increasing values
+of a continuous clock \(T(p_v)\), breaking ties lexicographically.
+The clock is affine and nonconstant on each of the two triangles of
+every cell, with diagonal from lower left to upper right.
+
+Let \(X,Y\) be nonnegative bounded densities on half-open cells of a
+fixed \(K\times K\) grid, extended by zero off \([0,1)^2\). Write \(s>0\) for the common scale. The
+target masses are
+\[
+ m_v=\begin{cases}
+ 17sX(p_v)/n & (v\in\A),\\
+ 17sY(p_v)/(16n) & (v\in\B).
+ \end{cases}
+ \qquad
+ \sum_{v\in\grid}m_v=sn\int_{\sq}(X+Y)+O(1).
+\]
+Indeed each complete block of 17 consecutive sites in a row contains
+one site of \(\A\). With \(K\) fixed, rounding the cell boundaries and
+counting the incomplete blocks changes the sum by \(O(1)\).
+
+\lead{The discrete criterion.}
+For a lattice line \(L\) put \(A_L=\sum_{v\in L}m_v\). For each receiver
+\(v\), put \(R_v=\sum_{j\prec i\prec v,\ j,i,v\ \mathrm{collinear}}m_jm_i\).
+Omit sites of zero mass. Prellberg's theorem gives an expected legal
+set size \(\sum_v m_v-o(n)\) if \(\max_v m_v=O(n^{-1})\) and, for
+some fixed \(0<\epsilon<1/4\) and all sufficiently large \(n\),
+\begin{equation}\label{eq:sweep}
+ A_L\le 2-\epsilon,\qquad R_v\le(1-2\epsilon)\log n
+ \quad\text{for all }L,v .
+\end{equation}
+
+\lead{Line densities.}
+Choose a primitive direction \(d=(a,b)\) up to sign. Call it special
+when \(a+4b\equiv0\pmod{17}\). A special line stays in one residue
+class. Every other direction cycles through all seventeen. Thus for
+the full line test we use
+\[
+ \lineload_d(f,\ell)=\frac{1}{\|d\|_2}\int_{\ell\cap\sq} f\dd l,
+ \quad f=\begin{cases}
+  17X\ \text{and separately }17Y/16&\text{special},\\
+  X+Y&\text{otherwise}.
+ \end{cases}
+\]
+The required uniform bound is \(s\lineload_d<2\) with a fixed margin.
+
+\lead{Earlier sites.}
+Let \(L_f(p,\theta)\) denote the Euclidean chord integral through \(p\)
+at angle \(\theta\). Define \(f_{<p}(u)=f(u)\ind_{\{T(u)<T(p)\}}\) and
+\[
+ Q_p(f)=\frac{3}{\pi^2}\int_0^\pi L_f(p,\theta)^2\dd\theta .
+\]
+The unscaled blocking costs from~\cite{dual} are
+\begin{align}
+ K_{\A}(p)&=17Q_p(X_{<p}),\label{eq:A}\\
+ K_{\B}(p)&=\frac{17}{18}Q_p(X+Y_{<p})
+           +\frac{289}{4608}Q_p(Y_{<p}).\label{eq:B}
+\end{align}
+A receiver in the second pass sees the entire first pass. In particular,
+a change to \(Y\) can leave both costs unchanged at an early receiver.
+
+\newpage
+\sect{From chords to discrete pairs}\label{sec:reduce}
+\noindent We spell out the uniformity step in the reduction of
+\cite[Section 3]{dual} for the fixed triangulations used here. The
+argument uses compactness of the receiver square, so the clock and the
+number of cells must be fixed before taking \(n\) to infinity.
+
+\begin{lemma}\label{lem:reduce}
+If the full line tests have uniform slack and
+\(\sup_{p,\sigma}s^2K_\sigma(p)<1\), where \(\sigma\in\{\A,\B\}\),
+then \eqref{eq:sweep} holds for some fixed \(\epsilon>0\).
+\end{lemma}
+\begin{proof}
+A line meets \(O(K)\) cells, and the lattice spacing in direction \(d\)
+is \(\|d\|_2/n\). Counting complete blocks of 17 in each interval gives
+\(A_L=s\lineload_d(f,\ell)+O_K(n^{-1})\), uniformly in \(d,\ell\).
+A line on a cell boundary uses the designated half-open strip.
+Constants below may depend on the fixed table.
+
+Choose one orientation per direction in \([0,\pi)\) and put
+\(h(d)=\max(|a|,|b|)\). Count directions with \(h(d)\le n\).
+For a receiver \(v\), let \(B_d\) be the sum of earlier masses on the
+line through \(v\) in direction \(d\). Then \(R_v\le\frac12\sum_d B_d^2\).
+Exclude directions parallel to cell edges, diagonals or level sets of
+any affine clock piece. These finitely many directions contribute
+\(O(1)\) by the full line bound. In all other directions a line
+meets \(O(K)\) clock pieces, each with a single earlier interval
+and at most one tie. The same block count gives
+\[
+ B_d=sL_f(p_v,\theta_d)/\|d\|_2+O_K(n^{-1}).
+\]
+For \(\A\) the ordinary and special fields \(f\) are \(X_{<p_v}\)
+and \(17X_{<p_v}\). For \(\B\) they are \(X+Y_{<p_v}\) and
+\(17Y_{<p_v}/16\). The total error after squaring is \(O(1)\),
+since only \(O(h)\) directions have height \(h\).
+
+For an angular interval \(I\) and a direction class \(E\) (ordinary
+or special), primitive directions satisfy
+\[
+ \frac{1}{\log n}\sum_{\substack{d\in E,\ h(d)\le n\\\theta_d\in I}}
+ \frac{1}{\|d\|_2^2}\ \longrightarrow\
+ \frac{6}{\pi^2}\,|I|\begin{cases}
+ 17/18 & E\text{ ordinary},\\
+ 1/18 & E\text{ special}.
+ \end{cases}
+\]
+Indeed the primitive points in a circular sector of radius \(r\)
+are equidistributed among the \(17^2-1\) nonzero residue vectors.
+Möbius inversion in each class counts only divisors coprime to 17.
+For divisor \(k\) the lattice count has error \(O(r/k+1)\), and
+the main term is the sector area divided by \(17^2 k^2\).
+Summing with weights \(\mu(k)\) gives total density \(1/\zeta(2)\)
+and error \(O(r\log(2r))\). Exactly 16 classes are special. Partial
+summation gives the displayed limit. Replacing the radial cutoff \(n\)
+by the height cutoff only adds terms from \(n<\|d\|_2\le\sqrt2 n\),
+of total weight \(O(1)\) before normalization.
+
+Choose a receiver maximizing \(R_v\) for each \(n\). Pass to any
+subsequence with \(p_v\to p\) and fixed pass. Away from the
+exceptional directions, the chords depend jointly continuously on receiver
+and angle by dominated convergence along the line. Boundary hits and
+time ties occur at finitely many parameters. On closed arcs avoiding
+the exceptions convergence is uniform. The remaining arcs have arbitrarily
+small limiting measure and the chords are bounded. Hence along this
+subsequence \(\limsup R_v/\log n\le s^2K_\sigma(p)\), using
+\((17+17^2)/18=17\) and \((17/16)^2/18=289/4608\).
+Every subsequence has such a further subsequence. The strict
+uniform bounds therefore give a single \(\epsilon>0\) in~\eqref{eq:sweep}.
+\end{proof}
+
+\newpage
+\sect{Refining the clock without reordering sites}\label{sec:clock}
+\noindent Refinement creates extra degrees of freedom in the density.
+If the new vertex times are rounded independently, a strict inequality
+between two times can disappear. Even a small change of order would
+require a new argument about which part of the old certificate survives.
+
+Write \(H=10^6T\), with integer vertex values, and use the same
+southwest-to-northeast diagonal in every cell. All indices start at zero.
+
+\begin{proposition}[Integer refinement]\label{prop:clock}
+For any positive integer \(r\), split each cell into \(r^2\) congruent
+squares. There are integer vertex times on the refined grid whose
+interpolant is exactly \(H'=rH-b\), for any fixed integer \(b\).
+Copying the old densities to the subcells preserves the full line
+loads and both blocking costs at every receiver.
+\end{proposition}
+\begin{proof}
+Use local coordinates \(u/r,v/r\) with \(0\le u,v\le r\) integers.
+Write \(H_{00},H_{10},H_{01},H_{11}\) for the four old corner times.
+For \(u\ge v\) assign the integer
+\[
+  (r-u)H_{00}+(u-v)H_{10}+vH_{11}-b .
+\]
+For \(u\le v\) interchange \(u,v\) and replace \(H_{10}\) by \(H_{01}\).
+The assignments agree on shared edges and on the diagonal. Every old
+edge is a union of new edges. Thus each refined triangle lies in an
+old affine piece, and the proposed equality follows from its three
+vertex values. A positive affine transformation preserves strict
+prefixes and ties. The fields agree pointwise with the old fields
+under the half-open convention.
+\end{proof}
+
+We use \(r=2,\ b=2\,000\,000\), so \(T'=2T-2\). For refined indices
+\(i,j\) the resulting stencil has the particularly simple form
+\[
+ H'_{ij}=H_{\lfloor i/2\rfloor,\lfloor j/2\rfloor}
+         +H_{\lceil i/2\rceil,\lceil j/2\rceil}-2\,000\,000 .
+\]
+With both indices odd the midpoint is on the old diagonal. Averaging
+all four corners there would in general give the wrong order.
+For example, set \(H_{00}=H_{11}=0\) and \(H_{01}=H_{10}=2\).
+The diagonal midpoint ties with the two zero corners, whereas a
+four-corner average assigns it time \(1\) before rescaling.
+
+\begin{lemma}[Locality of a late edit]\label{lem:local}
+Keep the clock and \(X\) fixed. Suppose \(Y\) is changed only on cells
+whose closures have minimum clock value at least \(c\). Then \(K_\A\)
+is unchanged everywhere, and \(K_\B(p)\) is unchanged for \(T(p)\le c\).
+\end{lemma}
+\begin{proof}
+Equation~\eqref{eq:A} contains no \(Y\). At such a receiver all changed
+cells are disjoint from the strict prefix in~\eqref{eq:B}.
+\end{proof}
+
+\noindent This is Prellberg's late-receiver principle~\cite{tail}.
+One must still check every receiver triangle with maximum time above
+\(c\), including those outside the edited cells. Its maximum occurs at
+a vertex. Full line loads have no time cutoff and must be checked globally.
+
+\lead{Composing the two steps.}
+After refinement, an old time cutoff \(c\) becomes \(rc-b/10^6\).
+The bounds for the old field below this transformed cutoff still apply. If a second edit begins later, the first edit's certificate
+covers the intervening range. This allows successive refinements
+without accumulating interpolation errors in the order.
+
+\newpage
+\sect{Two corrections to the second pass}\label{sec:patch}
+\noindent M85 stores the fields \(X,Y\) as integer heights in units of
+\(10^{-5}\) on \(96^2\) cells. Write \(M\) for the sum of both height
+arrays before applying \(s\). The unscaled mass is \(M/(10^5K^2)\).
+Neither the residue partition nor the first density changes in our search.
+
+\lead{The coarse correction.}
+Y77 adds to \(Y\) on 44 cells and subtracts on 33. Their 43 transpose
+orbits are listed in Section~\ref{sec:data}. Every changed cell has
+minimum time at least \(1.980001\). The total height rises by
+\(35\,651\), from \(1\,445\,334\,499\) to \(1\,445\,370\,150\).
+
+\lead{The fine correction.}
+After exact doubling we use a cutoff \(c'=2.131900\), equivalent to
+\(T=2.065950\). The minimum of \(T'\) on the seven edited closed cells
+is \(2.131975\). The table gives increments in integer units.
+Each off-diagonal entry also applies at its transpose.
+\begin{center}
+\setlength{\unitlength}{1pt}
+\newcommand{\sqedit}[4]{\put(#1,#2){\makebox(0,0){\color{#3}\bfseries\sffamily\small #4}}}
+\begin{picture}(354,146)%
+\put(95,139){\makebox(0,0){\small\sffamily\bfseries Y77 on 96$\times$96 grid}}%
+{\color{ash!40}\linethickness{0.3pt}\put(40,17){\line(0,1){110}}\put(40,17){\line(1,0){110}}}%
+\put(45,7){\makebox(0,0){\scriptsize 84}}\put(29,22){\makebox(0,0){\scriptsize 84}}%
+{\color{ash!40}\linethickness{0.3pt}\put(50,17){\line(0,1){110}}\put(40,27){\line(1,0){110}}}%
+{\color{ash!40}\linethickness{0.3pt}\put(60,17){\line(0,1){110}}\put(40,37){\line(1,0){110}}}%
+\put(65,7){\makebox(0,0){\scriptsize 86}}\put(29,42){\makebox(0,0){\scriptsize 86}}%
+{\color{ash!40}\linethickness{0.3pt}\put(70,17){\line(0,1){110}}\put(40,47){\line(1,0){110}}}%
+{\color{ash!40}\linethickness{0.3pt}\put(80,17){\line(0,1){110}}\put(40,57){\line(1,0){110}}}%
+\put(85,7){\makebox(0,0){\scriptsize 88}}\put(29,62){\makebox(0,0){\scriptsize 88}}%
+{\color{ash!40}\linethickness{0.3pt}\put(90,17){\line(0,1){110}}\put(40,67){\line(1,0){110}}}%
+{\color{ash!40}\linethickness{0.3pt}\put(100,17){\line(0,1){110}}\put(40,77){\line(1,0){110}}}%
+\put(105,7){\makebox(0,0){\scriptsize 90}}\put(29,82){\makebox(0,0){\scriptsize 90}}%
+{\color{ash!40}\linethickness{0.3pt}\put(110,17){\line(0,1){110}}\put(40,87){\line(1,0){110}}}%
+{\color{ash!40}\linethickness{0.3pt}\put(120,17){\line(0,1){110}}\put(40,97){\line(1,0){110}}}%
+\put(125,7){\makebox(0,0){\scriptsize 92}}\put(29,102){\makebox(0,0){\scriptsize 92}}%
+{\color{ash!40}\linethickness{0.3pt}\put(130,17){\line(0,1){110}}\put(40,107){\line(1,0){110}}}%
+{\color{ash!40}\linethickness{0.3pt}\put(140,17){\line(0,1){110}}\put(40,117){\line(1,0){110}}}%
+\put(145,7){\makebox(0,0){\scriptsize 94}}\put(29,122){\makebox(0,0){\scriptsize 94}}%
+{\color{ash!40}\linethickness{0.3pt}\put(150,17){\line(0,1){110}}\put(40,127){\line(1,0){110}}}%
+\sqedit{45}{42}{teal}{+}%
+\sqedit{65}{22}{teal}{+}%
+\sqedit{45}{52}{teal}{+}%
+\sqedit{75}{22}{teal}{+}%
+\sqedit{45}{62}{teal}{+}%
+\sqedit{85}{22}{teal}{+}%
+\sqedit{55}{32}{rust}{--}%
+\sqedit{55}{42}{teal}{+}%
+\sqedit{65}{32}{teal}{+}%
+\sqedit{55}{52}{rust}{--}%
+\sqedit{75}{32}{rust}{--}%
+\sqedit{55}{62}{teal}{+}%
+\sqedit{85}{32}{teal}{+}%
+\sqedit{55}{72}{rust}{--}%
+\sqedit{95}{32}{rust}{--}%
+\sqedit{55}{82}{teal}{+}%
+\sqedit{105}{32}{teal}{+}%
+\sqedit{65}{42}{teal}{+}%
+\sqedit{65}{52}{rust}{--}%
+\sqedit{75}{42}{rust}{--}%
+\sqedit{65}{62}{teal}{+}%
+\sqedit{85}{42}{teal}{+}%
+\sqedit{65}{72}{teal}{+}%
+\sqedit{95}{42}{teal}{+}%
+\sqedit{65}{82}{rust}{--}%
+\sqedit{105}{42}{rust}{--}%
+\sqedit{65}{92}{rust}{--}%
+\sqedit{115}{42}{rust}{--}%
+\sqedit{75}{52}{rust}{--}%
+\sqedit{75}{62}{teal}{+}%
+\sqedit{85}{52}{teal}{+}%
+\sqedit{75}{72}{rust}{--}%
+\sqedit{95}{52}{rust}{--}%
+\sqedit{75}{82}{rust}{--}%
+\sqedit{105}{52}{rust}{--}%
+\sqedit{75}{92}{teal}{+}%
+\sqedit{115}{52}{teal}{+}%
+\sqedit{75}{102}{teal}{+}%
+\sqedit{125}{52}{teal}{+}%
+\sqedit{85}{62}{teal}{+}%
+\sqedit{85}{72}{teal}{+}%
+\sqedit{95}{62}{teal}{+}%
+\sqedit{85}{82}{rust}{--}%
+\sqedit{105}{62}{rust}{--}%
+\sqedit{85}{92}{teal}{+}%
+\sqedit{115}{62}{teal}{+}%
+\sqedit{85}{102}{rust}{--}%
+\sqedit{125}{62}{rust}{--}%
+\sqedit{95}{72}{rust}{--}%
+\sqedit{95}{82}{rust}{--}%
+\sqedit{105}{72}{rust}{--}%
+\sqedit{95}{92}{teal}{+}%
+\sqedit{115}{72}{teal}{+}%
+\sqedit{95}{102}{rust}{--}%
+\sqedit{125}{72}{rust}{--}%
+\sqedit{95}{112}{teal}{+}%
+\sqedit{135}{72}{teal}{+}%
+\sqedit{105}{82}{teal}{+}%
+\sqedit{105}{92}{teal}{+}%
+\sqedit{115}{82}{teal}{+}%
+\sqedit{105}{102}{teal}{+}%
+\sqedit{125}{82}{teal}{+}%
+\sqedit{105}{112}{teal}{+}%
+\sqedit{135}{82}{teal}{+}%
+\sqedit{115}{92}{rust}{--}%
+\sqedit{115}{102}{teal}{+}%
+\sqedit{125}{92}{teal}{+}%
+\sqedit{115}{112}{rust}{--}%
+\sqedit{135}{92}{rust}{--}%
+\sqedit{125}{102}{teal}{+}%
+\sqedit{125}{112}{rust}{--}%
+\sqedit{135}{102}{rust}{--}%
+\sqedit{125}{122}{teal}{+}%
+\sqedit{145}{102}{teal}{+}%
+\sqedit{135}{112}{rust}{--}%
+\sqedit{135}{122}{rust}{--}%
+\sqedit{145}{112}{rust}{--}%
+\put(275,139){\makebox(0,0){\small\sffamily\bfseries Y7 on 192$\times$192 grid}}%
+{\color{ash}\linethickness{0.65pt}\put(220,17){\line(0,1){110}}\put(220,17){\line(1,0){110}}}%
+\put(233.75,7){\makebox(0,0){\scriptsize 180}}\put(209,30.75){\makebox(0,0){\scriptsize 180}}%
+{\color{ash!40}\linethickness{0.3pt}\put(247.5,17){\line(0,1){110}}\put(220,44.5){\line(1,0){110}}}%
+\put(261.25,7){\makebox(0,0){\scriptsize 181}}\put(209,58.25){\makebox(0,0){\scriptsize 181}}%
+{\color{ash}\linethickness{0.65pt}\put(275,17){\line(0,1){110}}\put(220,72){\line(1,0){110}}}%
+\put(288.75,7){\makebox(0,0){\scriptsize 182}}\put(209,85.75){\makebox(0,0){\scriptsize 182}}%
+{\color{ash!40}\linethickness{0.3pt}\put(302.5,17){\line(0,1){110}}\put(220,99.5){\line(1,0){110}}}%
+\put(316.25,7){\makebox(0,0){\scriptsize 183}}\put(209,113.25){\makebox(0,0){\scriptsize 183}}%
+{\color{ash}\linethickness{0.65pt}\put(330,17){\line(0,1){110}}\put(220,127){\line(1,0){110}}}%
+\sqedit{261.25}{58.25}{teal}{+}%
+\sqedit{261.25}{85.75}{rust}{--}%
+\sqedit{288.75}{58.25}{rust}{--}%
+\sqedit{288.75}{85.75}{rust}{--}%
+\sqedit{288.75}{113.25}{rust}{--}%
+\sqedit{316.25}{85.75}{rust}{--}%
+\sqedit{316.25}{113.25}{teal}{+}%
+\end{picture}
+\par\smallskip
+{\small\textbf{Figure 1.} Signed changes in two windows, with \(i\) increasing
+to the right and \(j\) upwards.\\
+\textcolor{teal}{\textbf{+} Increase}\qquad
+\textcolor{rust}{\textbf{--} Decrease}\qquad Blank cells are unchanged.}
+\par\medskip
+\small
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\((i,j)\)&(181,181)&(181,182)&(182,182)&(182,183)&(183,183)\\
+\midrule
+\(\Delta Y\) & \(+51\,023\)&\(-17\,453\)&\(-6\,418\)&\(-5\,207\)&\(+24\,762\)\\
+Multiplicity & 1&2&1&2&1\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\noindent The net gain is \(24\,047\) fine units. It is concentrated
+in a way that a coarse field cannot reproduce pointwise. For instance,
+among the four children of \((90,90)\), only \((181,181)\) changes.
+The final height sum is
+\(4\cdot1\,445\,370\,150+24\,047=5\,781\,504\,647\).
+
+\lead{How the edits were found.}
+At a fixed receiver and angle the earlier chord is affine in the edits.
+A positive quadrature for its square therefore yields a convex quadratic
+constraint. We maximized mass subject to symmetry, nonnegativity and
+axis bounds, adding tangent inequalities at violations and adding
+receivers near apparent peaks. This floating-point search is heuristic.
+
+The distinction matters in Y77. A trial gain of \(45\,651\) gave
+a sampled peak near \(0.999770\) on 1,983 receivers. A finer probe near
+\((87.0234375,92.140625)\) in coarse units gave \(1.000216\).
+We reduced the increments at \((87,92)\) and its transpose by \(5\,000\)
+each. Only the resulting integer table enters the certificate.
+On the refined grid the search started from 93 receivers and
+used five free orbits. We retained the candidate of gain \(24\,047\)
+from a run with a target margin of \(0.000250\). The uniform
+bounds below come from a separate interval computation.
+
+\newpage
+\sect{Line tests and an obstruction at the boundary}\label{sec:lines}
+\noindent For \(ab\ne0\), use grid coordinates and the intercept
+\(q=ay-bx\). Pushing area on a unit cell onto the \(q\)-axis gives a
+translate of the convolution of two interval indicators of lengths
+\(|a|,|b|\), divided by \(|ab|\). By slicing, its value is the chord
+length divided by \(\|d\|_2\) in these coordinates. For the physical
+load include the factor \(1/K\). For a cell with smallest intercept \(q_0\) set
+\(u=q-q_0\), \(A=|a|\), \(B=|b|\) and \(z_+=\max(z,0)\).
+The unweighted contribution in grid units is
+\[
+ \frac{u_+-(u-A)_+-(u-B)_++(u-A-B)_+}{AB}.
+\]
+The graph is piecewise linear with integer knots. Four signed slope jumps per cell and two prefix sums
+give all candidate values. The axes use the strip sums directly.
+
+For \(h(d)\ge h_0\), the parameter length inside each strip normal to
+the dominant coordinate is at most \(1/(Kh_0)\). Sum the maximum
+density in each such strip times this length. The arrays are symmetric,
+but the special-direction test need not be invariant under transposition.
+We count directions only up to simultaneous sign reversal.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrll@{}}
+\toprule
+Field & \(h_0\) & Tested & Maximum for \(h<h_0\) & Bound for \(h\ge h_0\)\\
+\midrule
+\(17X\)&41&110&\(71959657/36000000\)&\(34564179/65600000\)\\
+\(17Y/16\)&41&110&\(340845733/614400000\)&\(785628871/6297600000\)\\
+\(X+Y\)&9&82&\(2499/1250\)&\(3663673/5760000\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent These are unscaled values for Y7. The largest is \(2499/1250\).
+The same maximum holds for M85 and Y77.
+
+\begin{proposition}[An outer-strip bound]\label{prop:strip}
+In coarse coordinates keep both Y77 fields on \([0,92)^2\) up to
+one common multiplier \(\alpha\ge0\). Elsewhere allow arbitrary
+nonnegative integrable densities with defined line loads. Under the
+mod-17 line tests with upper limit \(2\), their total mass satisfies
+\[
+ \m\le\frac{774469433}{493437648}<1.569538595483 .
+\]
+\end{proposition}
+\begin{proof}
+The special chord \(5x+3y=175\) lies entirely in the fixed region.
+Its direction \((3,-5)\) satisfies \(3+4(-5)=-17\). Parametrize by
+\((3t,175/3-5t)\), \(0\le t\le175/15\). Every cell crossing occurs at
+a multiple of \(1/15\). Evaluating \(17X\) at the 175 midpoints and
+dividing the sum by \(15\cdot96\) gives \(71959657/36000000\) before
+scaling. Hence \(\alpha\le72000000/71959657\).
+
+The fixed square has height sum \(1\,292\,162\,340\). Integrate the
+ordinary axis bounds over two strips of width \(4/96\). Counting their
+overlap twice can only increase the result. Thus
+\[
+ \m\le\frac{72000000}{71959657}\cdot
+        \frac{1292162340}{921600000}+\frac{16}{96}.
+ \qedhere
+\]
+\end{proof}
+\noindent This obstruction is independent of the clock and mesh in the
+strips. Y7 changes the interior of this square, so the proposition does
+not limit all refinements or give an upper bound on \(C\).
+
+\newpage
+\sect{What the angular computations must certify}\label{sec:angles}
+\noindent Write \(\widehat K_\sigma\) for the costs in
+\eqref{eq:A}--\eqref{eq:B} with \(3/\pi^2\) replaced by
+\(\gamma=303964/10^6\). The following are the computational
+hypotheses of Theorem~\ref{thm:main}. Each inequality must hold for
+\emph{every} receiver in its indicated region, before scaling.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllr@{}}
+\toprule
+Table & Cost & Receivers & Upper bound\\
+\midrule
+M85 & \(\widehat K_\A\) & All & \(119999943256130048849/120000000000000000000\)\\
+M85 & \(\widehat K_\B\) & All & \(q_*\)\\
+Y77 & \(\widehat K_\B\) & \(T>1.980001\) & \(1-10^{-9}\)\\
+Y7 & \(\widehat K_\B\) & \(T'>2.131900\) & \(1-10^{-9}\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\[
+ q_*=\frac{4423679998341573347235636}{4423680000000000000000000}.
+\]
+\noindent The last two entries round the recorded upper bounds upwards.
+The M85 certificate and verifier M83 are due to~\cite{dual}. The
+two restricted runs use the late test of~\cite{tail} and the changes
+described in~\cite{repo}. The following explains the role of the
+triangle bounds and the scope of the computational assumption.
+
+\lead{Slope intervals.}
+In four charts obtained by reflection and coordinate exchange, let
+\(0\le m\le1\) be slope. The factor \(1+m^2\) from squaring Euclidean
+length cancels the Jacobian in \(\dd\theta=\dd m/(1+m^2)\).
+It suffices to integrate squared projected lengths. A receiver
+triangle \(P\) lies in one affine piece of the clock. In barycentric
+coordinates \(\lambda_i\) on \(P\), both position and time are affine.
+
+M83 bounds the projected chord on \(P\) by a barycentric combination
+of three nonnegative envelopes. For whole source cells the slope
+times the projected length is a signed sum of positive parts of
+\(m(x-p_x)+p_y-y\) at cell corners. Positive terms admit successive
+convex interpolation in position and slope. For a negative coefficient
+\(c\), either \(0\) or \(ch\) bounds \(c[h]_+\) from above. One choice
+must work across the product of triangle and slope interval. Partly
+visible cells also require clipping by the clock half-plane. Details
+of these bounds, including the first slope interval, are in~\cite{audit}.
+
+\lead{Why the interpolation matters.}
+For a bin \(Nm=j+t\), \(j\ge1,\ 0\le t\le1\), an interpolated
+numerator after division has the form
+\[
+ h(t)=\frac{(1-t)ja+t(j+1)b}{j+t}
+     =(1-t)a+tb+\frac{(b-a)t(1-t)}{j+t},\quad a,b\ge0.
+\]
+If \(b\le a\), the linear part dominates. Otherwise both functions
+lie in \([0,b]\), so the excess of \(h^2\) over the square of the
+linear part is at most \(2b(b-a)t(1-t)/j\). Integration gives
+\[
+ \int_0^1 h(t)^2\dd t\le
+ \frac{a^2+ab+b^2}{3}+\frac{b(b-a)_+}{3j}.
+\]
+Convexity of the square permits the same barycentric weights after
+integration. For pass \(\B\), combine the two costs at each vertex
+before taking the maximum. Checking three bare point values would
+leave the interior uncontrolled.
+
+\newpage
+\sect{Closing the certificate}\label{sec:close}
+\noindent A receiver triangle that fails the current test is divided
+into four similar triangles. Here \(D\) is the linear subdivision of
+a density cell, unrelated to \(D(n)\). Symmetry under transposition
+halves the angular domain of receivers. For the two local computations
+we enumerate both orientations on the full square at \(D=4\), retain
+triangles with maximum clock above the cutoff and halve the count.
+
+\begin{center}\small
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Run & Roots & Nodes visited & Leaves & Last \(D\) & Unresolved\\
+\midrule
+M85 & 589\,824&9\,794\,528&7\,493\,352&4096&0\\
+Y77 & 1\,807&159\,975&120\,433&256&0\\
+Y7 & 198&8\,662&6\,546&256&0\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent The counts satisfy \(V=R+4(V-L)\) for \(R\) roots,
+\(V\) visited nodes and \(L\) leaves. This tests the accounting.
+Coverage of the domain also requires that the four children really
+partition their parent and that accepted bounds apply on the whole
+triangle. These requirements are part of the angular hypothesis.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemma~\ref{lem:local} transfers the M85 pass-\(\A\) bound everywhere
+and its pass-\(\B\) bound through time \(1.980001\) to Y77.
+The first local computation covers the remaining receivers of Y77.
+Proposition~\ref{prop:clock} preserves both estimates under doubling.
+Applying Lemma~\ref{lem:local} again and then the second local computation
+covers all of Y7. The largest of the four bounds in
+Section~\ref{sec:angles} is \(q_*\).
+
+Take \(s=1.00000073888263036\) exactly, as in~\cite{tail}. Define
+\[
+ A_m(x)=\sum_{j=0}^{m-1}\frac{(-1)^j x^{2j+1}}{2j+1},
+ \qquad \pi_- =16 A_{22}(1/5)-4 A_9(1/239).
+\]
+Machin's identity gives \(\pi_-<\pi\), since the alternating series
+is truncated below at 22 terms and above at nine. Rational arithmetic yields
+\[
+ s\frac{2499}{1250}<2,\qquad
+ 1-\frac{3s^2 q_*}{\gamma\pi_-^2}>56\cdot10^{-19}.
+\]
+In particular \(s^2K_\sigma<1\) with uniform positive slack.
+The small margin explains why rounding \(s\) or \(q_*\) before this
+comparison is unsafe. Lemma~\ref{lem:reduce} and the ordered-sweep
+criterion now give a legal set of size at least
+\[
+ \left(s\,\frac{5781504647}{3686400000}-o(1)\right)n .
+\]
+Taking the lower limit gives the rational number in the theorem.
+\end{proof}
+
+\lead{Extent of the checks.}
+The recorded Linux replay~\cite{audit} starts all three trees from
+their roots and matches the 24 level summaries apart from timing.
+A separate diagnostic run widened accumulators. At four selected
+addresses, 560 interval comparisons were checked with an alternative
+geometric calculation. This sample does not cover the whole tree.
+In particular, the theorem remains conditional on the angular
+calculation, including rounding and the absence of implementation errors.
+
+\newpage
+\sect{Exact inputs and reproduction}\label{sec:data}
+\noindent The table gives the entire Y77 correction to M85. Each
+triple \((i,j,h)\) adds \(10^{-5}h\) to \(Y_{ij}\), and also to
+\(Y_{ji}\) when \(i<j\). Read each column from top to bottom.
+After this step apply Proposition~\ref{prop:clock} and the five
+entries of Section~\ref{sec:patch}.
+\begin{center}\small
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}rrr@{\qquad}rrr@{\qquad}rrr@{\qquad}rrr@{}}
+\toprule
+\(i\)&\(j\)&\(h\)&\(i\)&\(j\)&\(h\)&\(i\)&\(j\)&\(h\)&\(i\)&\(j\)&\(h\)\\
+\midrule
+84 & 86 & \(+4165\) & 86 & 88 & \(+299\) & 88 & 89 & \(+1827\) & 90 & 92 & \(+5691\) \\
+84 & 87 & \(+216\) & 86 & 89 & \(+2907\) & 88 & 90 & \(-7671\) & 90 & 93 & \(+4077\) \\
+84 & 88 & \(+2633\) & 86 & 90 & \(-7297\) & 88 & 91 & \(+3159\) & 91 & 91 & \(-5286\) \\
+85 & 85 & \(-444\) & 86 & 91 & \(-2555\) & 88 & 92 & \(-1775\) & 91 & 92 & \(+460\) \\
+85 & 86 & \(+361\) & 87 & 87 & \(-2979\) & 89 & 89 & \(-12021\) & 91 & 93 & \(-82\) \\
+85 & 87 & \(-20\) & 87 & 88 & \(+785\) & 89 & 90 & \(-6406\) & 92 & 92 & \(+785\) \\
+85 & 88 & \(+775\) & 87 & 89 & \(-698\) & 89 & 91 & \(+6955\) & 92 & 93 & \(-245\) \\
+85 & 89 & \(-824\) & 87 & 90 & \(-4020\) & 89 & 92 & \(-3693\) & 92 & 94 & \(+92\) \\
+85 & 90 & \(+2080\) & 87 & 91 & \(+344\) & 89 & 93 & \(+4740\) & 93 & 93 & \(-116\) \\
+86 & 86 & \(+867\) & 87 & 92 & \(+6695\) & 90 & 90 & \(+683\) & 93 & 94 & \(-76\) \\
+86 & 87 & \(-39\) & 88 & 88 & \(+552\) & 90 & 91 & \(+13945\) &  & &  \\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\lead{Reproduction.}
+In the accompanying repository~\cite{repo} use Python 3.9 or later
+with curl. The first command checks the pinned inputs, regenerates
+both tables, verifies line loads and checks log arithmetic. Replace
+\texttt{WORK} by the path it prints. The second command also verifies
+the chord and interior sum of Proposition~\ref{prop:strip}.
+\begin{quote}\small\ttfamily
+python3 -B verify.py quick\\
+python3 -B paper/check.py WORK
+\end{quote}
+\noindent A full replay requires a C++20 compiler with signed 128-bit
+integers. To recompute the angular bounds from the roots, run
+\begin{quote}\small\ttfamily
+python3 -B verify.py full --threads 3
+\end{quote}
+\noindent The quick check omits this traversal. No random seed is used.
+The full replay and diagnostic runs are documented in~\cite{audit}.
+
+\lead{Acknowledgements.}
+The construction uses the mod-17 fields and interval machinery
+of radon\_spectrist and Prellberg's idea of a late update. Codex
+assisted with implementation, calculations, checks and preparation
+of the manuscript.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{pre} T. Prellberg.
+\emph{A discrete wavefront construction for the no-three-in-line problem}.
+\href{https://arxiv.org/abs/2612.12629v1}{arXiv:2612.12629v1}, 7 December 2026.
+\bibitem{dual} radon\_spectrist (DualverseAI).
+\emph{Asymmetric Prime-Sublattice Pre-Seeding for the No-Three-in-Line Problem}.
+\href{\upstream/tree/a200c690514e8dbcd07d8a47d8d9a77e4a69cdce/lower-bound-1.5682883}{Proof, M85 table and M83 verifier}, revision \texttt{a200c69}.
+\bibitem{tail} T. Prellberg.
+\emph{Optimising the end of the mod-17 sweep}.
+\href{https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/c6e3a84531843ae1889be87dad06ce40acc25dfb/prime-tail}{Prime-tail certificate}, revision \texttt{c6e3a84}.
+\bibitem{repo} A. Zakharov.
+\emph{Mod-17 witnesses Y77 and Y7}.
+\href{\repo/tree/603faa900565de0855144cc49f7862f08b783a2d}{Code, patches and arithmetic checks}, revision \texttt{603faa9}.
+\bibitem{audit} A. Zakharov.
+\emph{Mod-17 verification notes}.
+\href{\repo/blob/15bcb335952313f8edf883a1bf3697d626270d7b/docs/AUDIT.md}{Replays and diagnostics} and
+\href{\repo/blob/15bcb335952313f8edf883a1bf3697d626270d7b/docs/GEOMETRY.md}{geometry of the envelopes}, revision \texttt{15bcb33}.
+\end{thebibliography}
+\endgroup
+\end{document}
