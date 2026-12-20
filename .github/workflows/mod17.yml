@@ -1,54 +1,81 @@
-name: R002 verification
+name: R002 pinned v2 replay
 on:
   push:
-    branches: [audit/mod17-v2]
+    branches: [codex/r002-v2-recheck-15bcb33]
 permissions:
   contents: read
 jobs:
-  verify:
-    if: contains(github.event.head_commit.message, '[trace]') || contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[samples]')
+  replay:
+    name: pinned v2 ${{ matrix.mode }}
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [full, trace]
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    env:
+      TARGET: 15bcb335952313f8edf883a1bf3697d626270d7b
+      MODE: ${{ matrix.mode }}
+      CXX: clang++
     steps:
-      - name: Fetch this public commit without credentials
+      - name: Fetch the public target in a clean directory
+        shell: bash
         run: |
-          set -eu
+          set -euo pipefail
           git init -q
-          git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$TARGET"
           git checkout --detach FETCH_HEAD
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$TARGET"
           test -z "$(git status --porcelain)"
+          echo "PINNED $(git rev-parse HEAD) SERVICE $GITHUB_SHA MODE $MODE"
           sha256sum -c SHA256SUMS
           python3 --version
           clang++ --version
           nproc
-      - name: Record limiting addresses and check subdivisions
-        if: contains(github.event.head_commit.message, '[trace]')
-        run: python3 -u -B code/trace.py all --threads 4
-      - name: Check controls, arithmetic and first levels
-        if: contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[samples]')
-        run: |
-          set -eu
-          python3 -B code/check_controls.py "$RUNNER_TEMP"
-          python3 -B code/polygon.py
-          python3 -B verify.py quick --work-root "$RUNNER_TEMP"
-          python3 -B verify.py smoke --threads 4 --work-root "$RUNNER_TEMP"
-      - name: Recompute and compare the four polygon samples
-        if: contains(github.event.head_commit.message, '[samples]')
+          uname -sm
+      - name: Replay from roots and retain exact logs
+        shell: bash
         run: |
           set -euo pipefail
-          python3 -u -B code/geometry.py logs/audit/addresses.txt --work-root "$RUNNER_TEMP" | tee "$RUNNER_TEMP/geometry.out"
-          work=$(sed -n 's/^WORK //p' "$RUNNER_TEMP/geometry.out")
-          for name in base1 base0 y771 y71; do
-            cmp "logs/audit/$name.samples" "$work/$name.samples"
-            sha256sum "logs/audit/$name.samples"
+          case "$MODE" in
+            full) args=(verify.py full) ;;
+            trace) args=(code/trace.py all) ;;
+            *) exit 2 ;;
+          esac
+          archive_log() {
+            local name="$1" path="$2"
+            echo "LOG_BEGIN $name $(sha256sum "$path" | cut -d' ' -f1) $(wc -c < "$path")"
+            base64 -w 120 "$path"
+            echo "LOG_END $name"
+          }
+          out="$RUNNER_TEMP/$MODE.out"
+          err="$RUNNER_TEMP/$MODE.err"
+          echo "CMD python3 -u -B ${args[*]} --threads 4 --work-root $RUNNER_TEMP"
+          start=$(date +%s%N)
+          set +e
+          python3 -u -B "${args[@]}" --threads 4 --work-root "$RUNNER_TEMP" 2>"$err" | tee "$out"
+          codes=("${PIPESTATUS[@]}")
+          set -e
+          echo "RESULT $MODE python ${codes[0]} tee ${codes[1]} elapsed_ns $(($(date +%s%N)-start))"
+          archive_log "$MODE.out" "$out"
+          archive_log "$MODE.err" "$err"
+          cat "$err"
+          work=$(sed -n 's/^WORK //p' "$out")
+          test -n "$work" && test -d "$work" || exit 1
+          for name in y7 y77 base; do
+            if test -f "$work/$name.log"; then
+              archive_log "$name.log" "$work/$name.log"
+              cat "$work/$name.log"
+            fi
           done
+          test "${codes[0]}" = 0 && test "${codes[1]}" = 0 || exit 1
+          for name in y7 y77 base; do test -s "$work/$name.log"; done
+          (cd "$work/base" && sha256sum -c "$GITHUB_WORKSPACE/UPSTREAM.sha256")
+          (cd "$work" && sha256sum -c "$GITHUB_WORKSPACE/GENERATED.sha256")
+          if test "$MODE" = trace; then
+            grep '^ADDRESS ' "$out" > "$RUNNER_TEMP/addresses.txt"
+            cmp logs/audit/addresses.txt "$RUNNER_TEMP/addresses.txt"
+          fi
+          test "$(git rev-parse HEAD)" = "$TARGET"
           test -z "$(git status --porcelain)"
-      - name: Replay original verifiers from roots
-        if: contains(github.event.head_commit.message, '[full]')
-        run: |
-          set -euo pipefail
-          python3 -B verify.py full --threads 4 --work-root "$RUNNER_TEMP" | tee "$RUNNER_TEMP/full.out"
-          work=$(sed -n 's/^WORK //p' "$RUNNER_TEMP/full.out")
-          cat "$work/y7.log" "$work/y77.log" "$work/base.log"
-          test -z "$(git status --porcelain)"
+          echo "VERIFIED $MODE $TARGET"
