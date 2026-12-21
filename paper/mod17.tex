@@ -188,7 +188,7 @@ triangulation and scale of Section~\ref{sec:passes} before letting
 
 \begin{lemma}\label{lem:reduce}
 If the full line tests have uniform slack and
-\(\sup_{p,\sigma}s^2K_\sigma(p)<1\), where \(\sigma\in\{\A,\B\}\),
+\(\sup_{p\in\sq,\,\sigma\in\{\A,\B\}}s^2K_\sigma(p)<1\),
 then \eqref{eq:sweep} holds for some fixed \(\epsilon>0\).
 \end{lemma}
 \begin{proof}
@@ -204,7 +204,7 @@ Choose one orientation per direction in \([0,\pi)\) and put
 For a receiver \(v\), let \(B_d\) be the sum of earlier masses on the
 line through \(v\) in direction \(d\). Then \(R_v\le\frac12\sum_d B_d^2\).
 Exclude directions parallel to cell edges, diagonals or level sets of
-any affine clock piece. These finitely many directions contribute
+any affine clock piece. Each piece is nonconstant, so only finitely many directions are excluded. They contribute
 \(O(1)\) by the full line bound. In all other directions a line
 meets \(O(K)\) pieces. On each, the strict clock prefix is an interval
 and at most one site ties. Counting blocks separately on each side gives
@@ -214,7 +214,7 @@ and at most one site ties. Counting blocks separately on each side gives
 For \(\A\) the ordinary and special fields \(f\) are \(X_{<p_v}\)
 and \(17X_{<p_v}\). For \(\B\) they are \(X+Y_{<p_v}\) and
 \(17Y_{<p_v}/16\). Squaring costs \(O(1/(nh)+1/n^2)\) per direction
-of height \(h\), hence \(O(1)\) in total over \(O(h)\) directions at each height.
+of height \(h\). Summing over \(O(h)\) directions for each \(1\le h\le n\) costs \(O(1)\).
 For an angular interval \(I\) and a direction class \(E\) (ordinary
 or special), primitive directions satisfy
 \[
@@ -536,8 +536,8 @@ How much mass could we add by changing only the two outer strips?
 We allow arbitrarily fine changes and impose only the line tests.
 
 \begin{proposition}[Sharp outer-strip bound]\label{prop:strip}
-Let \(U,V\) be nonnegative integrable fields on the unit square with
-well-defined line loads at most \(2\) as in Section~\ref{sec:passes}
+Let \(U,V\) be nonnegative Borel integrable functions on \(\sq\) with
+all applicable line loads defined on every line and at most \(2\) as in Section~\ref{sec:passes}
 with \(s=1\). Require \((U,V)=\alpha(X,Y)_{\Yc}\) pointwise on
 \([0,92/96)^2\) for one \(\alpha\ge0\). Then
 \[
@@ -764,7 +764,7 @@ entries of Section~\ref{sec:patch}.
 \end{center}
 
 \lead{Reproduction.}
-From the root of revision \texttt{604b5f4} of~\cite{repo} use Python 3.9+
+For the arithmetic use the pinned kit \texttt{604b5f4} of~\cite{repo} with Python 3.9+
 and curl. The first command checks the pinned inputs, regenerates
 both tables, verifies line loads and checks log arithmetic. Replace
 \texttt{WORK} by the path it prints. The next two commands check the table arithmetic,
