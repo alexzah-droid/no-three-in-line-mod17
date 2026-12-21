@@ -16,7 +16,7 @@
 \makeatletter
 \def\ps@note{\def\@oddhead{\small\sffamily\color{ash}Alexander Zakharov\hfil
   Local refinement of a mod-17 sweep}\let\@evenhead\@oddhead
-  \def\@oddfoot{\small\sffamily\color{ash}Preprint\enspace / \enspace 20 December 2026\hfil\thepage}
+  \def\@oddfoot{\small\sffamily\color{ash}Preprint\enspace / \enspace 21 December 2026\hfil\thepage}
   \let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{note}
@@ -47,7 +47,7 @@
 \raggedbottom
 \begin{document}
 \thispagestyle{empty}
-\noindent{\small\sffamily\color{teal}\bfseries COMBINATORICS\hfill PREPRINT\enspace / \enspace 20 DECEMBER 2026}
+\noindent{\small\sffamily\color{teal}\bfseries COMBINATORICS\hfill PREPRINT\enspace / \enspace 21 DECEMBER 2026}
 \par\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.8pt}}
 \par\vspace{10pt}
 {\raggedright\color{ink}\fontsize{22}{26}\selectfont\bfseries
@@ -64,13 +64,11 @@ of radon\_spectrist this lets us reuse a coarse certificate and check
 a seven-cell correction at twice the resolution, starting from 198
 receiver triangles. The resulting conditional lower bound for
 \(\liminf D(n)/n\) exceeds \(1.568334667657704\).
-The bound is conditional on external hypotheses, and it is not claimed as
-a published record. The hypotheses and five points for independent
-checking are listed at the end of Section~8.
-We also show a limitation of local search. If both fields of the
-\(96\times96\) table Y77 are fixed up to a common scale on the inner
-\(92\times92\) square, the mod-17 line constraints keep the mass below
-\(1.57\) however finely the two outer strips are subdivided.
+The hypotheses are an ordered-sweep criterion and four uniform
+angular estimates. Separately, we solve a linear extremal problem.
+Fixing the inner \(92\times92\) square of Y77 up to scale, we find
+that the largest mass allowed by the line tests is
+\(361423861/230299656\), even with arbitrary densities outside.
 \par\bigskip
 \noindent Let \(D(n)\) be the largest size of a subset of
 \(\grid=\{0,\ldots,n-1\}^2\) with no three collinear points, and let
@@ -109,7 +107,9 @@ Y7 after Y77 & \(192^2\) & \(5781504647/3686400000\) & \(1.568334667657704\)\\
 \noindent The first two rows are distinct modifications of M85. With the common
 scale \(s\) of Section~\ref{sec:close}, the gain of the last row over
 the first is exactly \(s\cdot53887/3686400000\), about
-\(1.462\times10^{-5}\). This comparison refers to the specified tables only.
+\(1.462\times10^{-5}\). The seven fine cells contribute
+\(24047/53887\) of this difference (about \(44.62\%\)).
+This comparison concerns the specified tables only.
 
 \newpage
 \sect{Two passes and their blocking costs}\label{sec:passes}
@@ -304,7 +304,10 @@ Equation~\eqref{eq:A} contains no \(Y\). At such a receiver all changed
 cells are disjoint from the strict prefix in~\eqref{eq:B}.
 \end{proof}
 
-\noindent This is Prellberg's late-receiver principle~\cite{tail}.
+\noindent Kawane used time superlevel sets in an earlier construction
+(see~\cite[reference 9]{dual}). Prellberg~\cite{tail} modified existing
+cells of M85. Here the exact change of clock lets us carry a certificate
+across a change of mesh and then apply the same locality argument again.
 One must still check every receiver triangle with maximum time above
 \(c\), including those outside the edited cells. Its maximum occurs at
 a vertex. Full line loads have no time cutoff and must be checked globally.
@@ -760,21 +763,6 @@ entries of Section~\ref{sec:patch}.
 \end{tabular*}
 \end{center}
 
-\lead{Status and points for independent checking.}
-The result is conditional. It rests on (i)~the ordered-sweep criterion~\cite{pre},
-(ii)~the two-pass reduction of~\cite{dual} applied to the refined grid, and
-(iii)~the uniform angular upper bounds of Section~\ref{sec:angles}, whose
-coverage and rounding direction are checked only by our own programs and by
-those of~\cite{dual}. It is not an unconditional bound and it is not a published
-record. We would be grateful for a check of the following points.
-\begin{enumerate}\small
-\item Whether Theorem~2 of~\cite{pre} applies to the fixed two-pass construction after refinement.
-\item Whether the uniformity argument in Lemma~\ref{lem:reduce} is sufficient when the maximising receiver varies.
-\item Whether the M85 and Y77 estimates are inherited under the exact clock change of Proposition~\ref{prop:clock} and the repeated localisation.
-\item Whether the M83 majorants transfer to the whole region of refined triangles (the main open point).
-\item Whether Proposition~\ref{prop:strip} is a useful restriction on further local search.
-\end{enumerate}
-
 \lead{Reproduction.}
 From the root of revision \texttt{de39524} of~\cite{repo} use Python 3.9+
 and curl. The first command checks the pinned inputs, regenerates
@@ -801,7 +789,8 @@ We thank T. Prellberg for the ordered-sweep criterion~\cite{pre}, for his
 certificate tooling and for the late update~\cite{tail}, which this note
 reuses as the starting point. Codex assisted with code, calculations and
 writing. A separate Astra review identified the need to specify
-cellwise constancy in Lemma~\ref{lem:reduce}.
+cellwise constancy in Lemma~\ref{lem:reduce} and suggested the
+axis bound and extremizer in Proposition~\ref{prop:strip}.
 
 \begingroup\small
 \begin{thebibliography}{9}
