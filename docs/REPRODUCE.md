@@ -9,14 +9,14 @@
 ```bash
 git clone https://github.com/alexzah-droid/no-three-in-line-mod17.git
 cd no-three-in-line-mod17
-git checkout --detach 604b5f4ed59c276b37d98ee4d7981a5c42a3ede3
+git checkout --detach 041c58924d659f3a4d139c35b4af35bb92f2946b
 git rev-parse HEAD
 shasum -a 256 -c SHA256SUMS
 python3 -B verify.py quick
 python3 -B paper/check_source.py
 ```
 
-Зафиксирован комплект проверки статьи. Для сборки самой статьи используйте исходник v4 из проверяемой редакции.
+Зафиксирован комплект проверки статьи. Для сборки самой статьи используйте исходник v5 из проверяемой редакции.
 
 На Linux можно использовать `sha256sum -c SHA256SUMS`. Сначала проверьте содержимое загруженного кода. Манифест подтверждает целостность относительно данной ревизии, сам по себе он не удостоверяет автора. Данные и тексты программ восстанавливаются одинаково во всех режимах.
 

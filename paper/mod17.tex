@@ -760,7 +760,7 @@ entries of Section~\ref{sec:patch}.
 \end{center}
 
 \lead{Reproduction.}
-For the arithmetic use the pinned kit \texttt{604b5f4} of~\cite{repo} with Python 3.9+
+For the v5 computations use the pinned kit \texttt{041c589} of~\cite{repo} with Python 3.9+
 and curl. The first command checks the pinned inputs, regenerates
 both tables, verifies line loads and checks log arithmetic. Replace
 \texttt{WORK} by the path it prints. The next two commands check the table arithmetic,
@@ -771,10 +771,10 @@ the extremizer of Proposition~\ref{prop:strip} and the stability bounds.
 \verb|M85=WORK/base/m85_p17_cert_final_96.dat|\\
 \verb|python3 -B paper/check_optimum.py "$M85" patches|
 \end{quote}
-\noindent A full replay requires a C++20 compiler with signed 128-bit
+\noindent The strict replay uses Clang with C++20, sanitizers and signed 128-bit
 integers. To recompute the angular bounds from the roots, run
 \begin{quote}\small\ttfamily
-\verb|python3 -B verify.py full --threads 3|
+\verb|python3 -B verify.py strict --threads 1|
 \end{quote}
 \noindent The quick check omits this traversal. No random seed is used.
 The full replay and diagnostic runs are documented in~\cite{audit}.
@@ -786,6 +786,16 @@ summaries apart from timing. A diagnostic run used wider accumulators.
 An alternative geometric calculation made 560 interval comparisons
 at four addresses. These samples leave the uniform angular estimates,
 including their rounding, as hypotheses.
+
+\lead{Checks specific to v5.}
+The strict sample mode reproduces the four individual peak ratios.
+Its three generated C++ sources match the hashes of the earlier
+wide run. Section~\ref{ind} gives separate bounds on four boxes,
+using a different algorithm. For the finite controls of
+Theorem~\ref{axis} use \texttt{python3 -B paper/check\_axis.py}.
+The pinned kit identifies computational inputs and programs.
+Run the source consistency check from the same checkout as the
+manuscript being checked.
 
 \lead{Acknowledgements.}
 We build on the work of others. The mod-17 sweep, the M85 table and the
@@ -812,7 +822,7 @@ axis bound and extremizer in Proposition~\ref{prop:strip}.
 \href{https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/c6e3a84531843ae1889be87dad06ce40acc25dfb/prime-tail}{Prime-tail certificate}, revision \texttt{c6e3a84}.
 \bibitem{repo} A. Zakharov.
 \emph{Mod-17 witnesses Y77 and Y7}.
-\href{\repo/tree/604b5f4ed59c276b37d98ee4d7981a5c42a3ede3}{Code, patches and arithmetic checks}, revision \texttt{604b5f4} (pinned verification kit, including the strict root-count check).
+\href{\repo/tree/041c58924d659f3a4d139c35b4af35bb92f2946b}{Code, patches and arithmetic checks}, revision \texttt{041c589} (pinned verification kit, including the strict root-count check).
 \bibitem{audit} A. Zakharov.
 \emph{Mod-17 verification notes}.
 \href{\repo/blob/15bcb335952313f8edf883a1bf3697d626270d7b/docs/AUDIT.md}{Replays and diagnostics} and
@@ -1025,7 +1035,9 @@ positive remainder gives the ceiling even for signed inputs.
 For nonzero unsigned input \(v\), \(e>1\), set \(x=v-1\).
 Multiplying \(x\) by \(\lceil2^{64}/e\rceil\) and shifting by 64 gives
 either \(\lfloor x/e\rfloor\) or one more since \(x<2^{64}\).
-The comparison \(qe>x\) removes exactly the excess before adding one.
+For the resulting quotient \(q\), \(qe\le x+e<2^{64}\) by
+\texttt{code/ranges.py}, since \(v\le8\cdot10^{18}\) and
+\(e\le\max(DKNR,3N)\). The test \(qe>x\) removes the excess before adding one.
 Zero and divisor one are direct cases. The shortcut for a numerator
 above \(8\cdot10^{17}\) forces the common cap before any square.
 Otherwise \texttt{integrate} rounds the two terms in Section~\ref{sec:angles}
@@ -1090,7 +1102,7 @@ establish those conditions.
 \noindent We give a second test on selected receiver squares. It uses
 neither the M83 clipping code nor its barycentric envelopes.
 In grid coordinates take a closed square of side \(1/D\) with lower
-corner \((x,y)/D\), for positive integer \(D\). A clock diagonal
+corner \((x,y)/D\), where \(D,x,y\) are integers, \(D>0\) and \(0\le x,y<KD\). A clock diagonal
 can cross its interior only along its own diagonal, so the maximum
 receiver time occurs at a corner. Include an entire causal cell if
 its least corner time lies strictly below this maximum. This gives
