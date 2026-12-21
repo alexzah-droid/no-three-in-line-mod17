@@ -26,7 +26,7 @@ def manifest():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["quick", "smoke", "refined", "parent", "tails", "base", "full"])
+    parser.add_argument("mode", choices=["strict", "strict-sample", "quick", "smoke", "refined", "parent", "tails", "base", "full"])
     parser.add_argument("--source", type=Path, help="Local copy of lower-bound-1.5682883")
     parser.add_argument("--threads", type=int, default=2, choices=range(1, 5))
     parser.add_argument("--work-root", type=Path, help="Existing, writable parent for a new run directory")
@@ -45,6 +45,12 @@ def main():
     audit.run(work)
     controls(work)
     sys.stdout.flush()
+    if args.mode in ("strict", "strict-sample"):
+        import trace as replay
+        for label in ("y7", "y77", "base"):
+            replay.run(work, label, args.threads, sample=args.mode == "strict-sample")
+        print("DONE", args.mode)
+        return
     modes = {"quick": [], "smoke": ["y7", "y77"], "refined": ["y7"],
              "parent": ["y77"], "tails": ["y7", "y77"], "base": ["base"],
              "full": ["y7", "y77", "base"]}

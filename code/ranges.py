@@ -66,7 +66,9 @@ def check(label, data):
     cap = (8*UNIT)**2
     assert 3*(4*cap+(4*cap+2)//3) <= I and 8*10**18 <= I
     # The loose sum needs the separate wide-run check before conversion.
-    assert 12*N*cap <= W
+    wide_score = 12*N*cap
+    assert wide_score <= W
+    assert 303964*max(17*18, 17*16**2+17**2)*wide_score*10**9 <= W
     assert 303964*(17*16**2+17**2)*I*10**9 <= W
     assert 18*16**2*N*UNIT**3*10**9 <= W
     print("PASS static ranges", label, "score requires separate wide check")
