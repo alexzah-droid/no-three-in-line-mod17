@@ -88,8 +88,8 @@ def verify_numbers(tex):
             re.search(r"Y7 & 198&8662&6546&256&0", flat), "tree table")
     require("starting from 198 receiver triangles" in flat, "root count in the abstract")
     # Reproduction: the pinned revision, short and full.
-    full = "de395246354b4f3fcb47558d3482f370f87fe59d"
-    require(full in tex and tex.count("de39524") >= 3 and "a6a28a8" not in tex, "pinned revision")
+    full = "604b5f4ed59c276b37d98ee4d7981a5c42a3ede3"
+    require(full in tex and tex.count("604b5f4") >= 3 and "a6a28a8" not in tex, "pinned revision")
 
 
 def atan_sum(q, count):

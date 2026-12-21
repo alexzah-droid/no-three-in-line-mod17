@@ -20,10 +20,9 @@ The 1.568... figure is **our conditional candidate**. It is not a result taken f
 ## What the bound depends on
 
 1. The ordered-sweep criterion of T. Prellberg, arXiv:2612.12629v1, Theorem 2.
-2. The two-pass mod-17 reduction of radon_spectrist (DualverseAI), applied to the refined grid.
-3. Four uniform angular upper bounds (interval verifier M83 and our local reruns). Their coverage and rounding direction are checked only by our programs and by the upstream ones. Several replays of the same algorithm do not rule out a common error in the geometry.
+2. Four uniform angular upper bounds (interval verifier M83 and our local reruns). Their coverage and rounding direction are checked only by our programs and by the upstream ones. Several replays of the same algorithm do not rule out a common error in the geometry.
 
-The uniformity argument (Lemma 2) and the passage to the liminf are our own arguments in the preprint and also await independent checking. We have not formalised this result in Lean. See [docs/CONDITIONS.md](docs/CONDITIONS.md) for what would be needed to remove each condition.
+Section 2 applies the two-pass reduction of radon_spectrist to the refined grid. The uniformity argument (Lemma 2) and the passage to the liminf are our own arguments in the preprint and also await independent checking. We have not formalised this result in Lean. See [docs/CONDITIONS.md](docs/CONDITIONS.md) for what would be needed to remove each condition.
 
 ## Please check (open questions)
 
@@ -31,7 +30,7 @@ The uniformity argument (Lemma 2) and the passage to the liminf are our own argu
 2. Is the uniformity argument of Lemma 2 sufficient when the maximising receiver varies?
 3. Are the M85 and Y77 estimates inherited under the exact clock change (Proposition 3) and the repeated localisation (Lemma 4)?
 4. Do the M83 majorants transfer to the whole region of refined triangles? This is the main open point.
-5. Is Proposition 5 (outer strips cannot reach 1.57 with Y77 fixed inside) a useful restriction on further local search?
+5. Does the explicit extension in Proposition 5 attain the claimed optimum under all line tests?
 
 ## Another bound in this project
 
@@ -40,15 +39,16 @@ A different, earlier construction (see the [Lean 4 project](https://github.com/a
 ## Verify
 
 ```bash
-git clone --branch codex/mod17-paper-polish https://github.com/alexzah-droid/no-three-in-line-mod17.git
+git clone https://github.com/alexzah-droid/no-three-in-line-mod17.git
 cd no-three-in-line-mod17
+git checkout --detach 604b5f4ed59c276b37d98ee4d7981a5c42a3ede3
 git rev-parse HEAD
 sha256sum -c SHA256SUMS            # shasum -a 256 -c on macOS
 python3 -B verify.py quick         # Python 3.9+, curl; regenerates the tables and the arithmetic
 python3 -B paper/check_source.py   # main numbers, theorem fraction, margins and figure recomputed from, or matched against, mod17.tex
 ```
 
-`verify.py full --threads 3` additionally recomputes the angular bounds from the roots (C++20 compiler with 128-bit integers). The `codex/mod17-paper-polish` branch is used until the pull requests are merged; afterwards use `main`. Read the downloaded code before running it: the manifest checks integrity of a revision, not authorship.
+`verify.py full --threads 3` additionally recomputes the angular bounds from the roots (C++20 compiler with 128-bit integers). The checkout pins the verification kit used by the paper. Read the downloaded code before running it: the manifest checks integrity of a revision, not authorship.
 
 ## Credits
 
