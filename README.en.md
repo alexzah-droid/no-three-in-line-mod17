@@ -1,6 +1,6 @@
 # No-three-in-line · two-pass mod-17 sweep (English summary)
 
-**Conditional lower bound. Not a published record. Not an unconditional theorem.**
+**Conditional bounds · v5.** Under the ordered-sweep criterion and four normalized bounds at most one, C > 1.568334666 with angular slack above 1.39 × 10⁻⁹. The stronger hypotheses of Section 6 give the improvement below.
 Russian is the main language of this repository; [README.md](README.md) is the full version.
 
 Let `D(n)` be the largest subset of the `n x n` grid with no three collinear points. Under the external hypotheses listed below, the preprint [paper/mod17.tex](paper/mod17.tex) shows
@@ -41,14 +41,14 @@ A different, earlier construction (see the [Lean 4 project](https://github.com/a
 ```bash
 git clone https://github.com/alexzah-droid/no-three-in-line-mod17.git
 cd no-three-in-line-mod17
-git checkout --detach 604b5f4ed59c276b37d98ee4d7981a5c42a3ede3
+git checkout --detach 041c58924d659f3a4d139c35b4af35bb92f2946b
 git rev-parse HEAD
 sha256sum -c SHA256SUMS            # shasum -a 256 -c on macOS
 python3 -B verify.py quick         # Python 3.9+, curl; regenerates the tables and the arithmetic
 python3 -B paper/check_source.py   # main numbers, theorem fraction, margins and figure recomputed from, or matched against, mod17.tex
 ```
 
-`verify.py full --threads 3` additionally recomputes the angular bounds from the roots (C++20 compiler with 128-bit integers). The checkout pins the verification kit used by the paper. Read the downloaded code before running it: the manifest checks integrity of a revision, not authorship.
+`verify.py full --threads 3` additionally recomputes the angular bounds from the roots (C++20 compiler with 128-bit integers). For the instrumented run use Clang and python3 -B verify.py strict --threads 1. The strict-sample mode tests four individual addresses. The checkout pins the v5 computational kit. Run the source check with its matching manuscript. Read the downloaded code before running it: the manifest checks integrity of a revision, not authorship.
 
 ## Credits
 

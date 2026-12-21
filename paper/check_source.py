@@ -64,6 +64,12 @@ def verify_numbers(tex):
     slack = 1 - 3 * S * S * q / (Fraction(303964, 10**6) * pi_minus**2)
     require(slack > Fraction(56, 10**19) and "56\\cdot10^{-19}" in flat, "risk slack")
     require(Fraction("3.14159265358979323846") < pi_minus < Fraction("3.14159265358979323846265"), "pi lower approximation")
+    stable = Fraction("1.000000738")
+    require(stable * Fraction(2499, 1250) < 2 and
+            1 - 3*stable**2 / (Fraction(303964, 10**6)*pi_minus**2) > Fraction("1.39e-9")
+            and stable * Fraction(5781504647, 3686400000) > Fraction("1.568334666"),
+            "stable scale")
+    require(tex[:tex.index(r"\end{theorem}")].count("1.568334666") == 2, "stable headline")
     # Proposition 5: the strip cap.
     cap = Fraction(19200000, 19191638) * Fraction(1292162340, 921600000) + Fraction(16, 96)
     require(cap == Fraction(361423861, 230299656) and cap < Fraction("1.569363442732") < Fraction(157, 100),
@@ -88,8 +94,8 @@ def verify_numbers(tex):
             re.search(r"Y7 & 198&8662&6546&256&0", flat), "tree table")
     require("starting from 198 receiver triangles" in flat, "root count in the abstract")
     # Reproduction: the pinned revision, short and full.
-    full = "604b5f4ed59c276b37d98ee4d7981a5c42a3ede3"
-    require(full in tex and tex.count("604b5f4") >= 3 and "a6a28a8" not in tex, "pinned revision")
+    full = "041c58924d659f3a4d139c35b4af35bb92f2946b"
+    require(full in tex and tex.count("041c589") >= 3 and "a6a28a8" not in tex, "pinned revision")
 
 
 def atan_sum(q, count):

@@ -1,4 +1,4 @@
-"""Арифметика рецензии 3f94ab2. Не проверяет геометрию M83."""
+"""Exact line optimum and scale checks. This does not verify M83 geometry."""
 from fractions import Fraction as Q
 from math import gcd
 from hashlib import sha256
@@ -24,8 +24,8 @@ def atan(q, count):
 
 
 def knot_peak(field, a, b):
-    # q = a*y - b*x, a > 0. При b > 0 сдвигаем q на 96*b.
-    # Сначала складываем веса в вершинах трапеций, затем дважды интегрируем.
+    # For b > 0 translate q = a*y - b*x by 96*b.
+    # Accumulate signed jumps at the trapezoid knots, then integrate twice.
     k, m = len(field), abs(b)
     jumps = [0]*(k*(a+m)+1)
     for i, row in enumerate(field):
@@ -47,7 +47,7 @@ def knot_peak(field, a, b):
 
 
 def line_tests(x, y, edges, bound):
-    # Целочисленные поля с общим знаменателем A*B.
+    # Integer fields with a common denominator A*B.
     A = max(edges)
     B = len(edges)*A - sum(edges)
     require(B == 473468356, "B")
@@ -105,7 +105,7 @@ def main(table, patches):
     require(gain == 24047 and all(max(i, j) < 184 for i, j, _ in y7), "Y7 inside")
     require((4*total + gain) - 4*1445362690 == 53887, "gain over Prellberg table")
 
-    # Внутренние 92 строки. Нагрузки даны в единицах 1/(96*10^5).
+    # Interior lines in units of 1/(96*10^5).
     edges = [sum(row[:92]) for row in f[:92]]
     require(edges[1] == max(edges) == 19191638, "peak row")
     require(sum(edges) == 1292162340, "interior sum")
@@ -115,7 +115,7 @@ def main(table, patches):
     residual = [2-alpha*Q(v, 96*100000) for v in edges]
     d = sum(residual)/96
     require(d == 2*a-mass and d > 2*w, "capacity")
-    # Явное продолжение на полосы при одних осевых ограничениях.
+    # Outer extension saturating the axis bound.
     fill = [2*c/d for c in residual]
     require(min(fill) >= 0 and sum(fill)/96 == 2, "exterior lines")
     require(all(w*h <= c for c, h in zip(residual, fill)), "interior lines")
@@ -125,7 +125,7 @@ def main(table, patches):
     print("axes", alpha, d, bound)
     line_tests(x, y, edges, bound)
 
-    # Предполагаются все четыре равномерные оценки §6, ослабленные до 1.
+    # Assume the four uniform bounds in Section 6 with right side one.
     pi_lower = 16*atan(5, 22) - 4*atan(239, 9)
     gamma = Q(303964, 10**6)
     for s, low, slack in [(Q(1), Q("1.5683335"), Q(147, 10**8)),

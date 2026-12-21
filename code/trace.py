@@ -91,18 +91,38 @@ def instrument(text):
     return text
 
 
-def run(work, label, threads):
+def run(work, label, threads, sample=False):
     data = {"base": "base/m85_p17_cert_final_96.dat", "y77": "y77.dat", "y7": "y7.dat"}[label]
     source = {"base": "base/m83_verify_int128.cpp", "y77": "verify77.cpp", "y7": "verify7.cpp"}[label]
     reference = (work / "base/replays/cert_full_replay.log" if label == "base"
                  else audit.ROOT / "logs" / (label+".log"))
     cpp = work / (label+"-trace.cpp")
     cpp.write_text(instrument((work/source).read_text()))
-    print("SOURCE", label, hashlib.sha256(cpp.read_bytes()).hexdigest(), flush=True)
+    digest = hashlib.sha256(cpp.read_bytes()).hexdigest()
+    print("SOURCE", label, digest, flush=True)
+    records = (audit.ROOT / "logs/audit/wide.txt").read_text().splitlines()
+    if records.count(f"SOURCE {label} {digest}") != 1:
+        raise ValueError(f"Unrecognized instrumented source for {label}")
     exe = work / (label+"-trace")
     subprocess.run([os.environ.get("CXX", "clang++"), "-std=c++20", "-O3", "-pthread",
                     "-fsanitize=signed-integer-overflow,shift,integer-divide-by-zero,bounds",
                     "-fsanitize-trap=all", str(cpp), "-o", str(exe)], check=True)
+    addresses = (audit.ROOT / "logs/audit/addresses.txt").read_text().splitlines()
+    expected = [line.split() for line in addresses if line.split()[1] == label]
+    assert len(expected) == (2 if label == "base" else 1)
+    if sample:
+        for tag, name, stage, *rest in expected:
+            assert tag == "ADDRESS" and stage in ("0", "1")
+            args, peak = rest[:-1], rest[-1]
+            proc = subprocess.run([str(exe), data, "--triangle", *args], cwd=work,
+                                  capture_output=True, text=True)
+            if proc.returncode not in (0, 1) or proc.stderr:
+                raise RuntimeError(proc.stderr or proc.returncode)
+            row, = [line.split() for line in proc.stdout.splitlines()
+                    if line.startswith("triangle K0 ")]
+            assert row[3] == "K1" and Fraction(row[2+2*int(stage)]) == Fraction(peak)
+            print("PASS single triangle", label, stage, peak)
+        return
     d, ns, *_ = audit.SPECS[label]
     if label == "base":
         ns = ns[:-1]
@@ -121,7 +141,9 @@ def run(work, label, threads):
     for line in peaks.read_text().splitlines():
         tag, stage, depth, bins, x, y, orient, q = line.split()
         assert tag == "MAX" and wanted.pop(int(stage)) == Fraction(q)
-        print("ADDRESS", label, stage, depth, bins, x, y, orient, q, flush=True)
+        record = ["ADDRESS", label, stage, depth, bins, x, y, orient, q]
+        assert record in expected
+        print(*record, flush=True)
     assert not wanted
 
 

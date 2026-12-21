@@ -62,13 +62,15 @@ costs of earlier receivers. We give an integer grid refinement that
 preserves the sweep order, including ties. For the mod-17 construction
 of radon\_spectrist this lets us reuse a coarse certificate and check
 a seven-cell correction at twice the resolution, starting from 198
-receiver triangles. The resulting conditional lower bound for
-\(\liminf D(n)/n\) exceeds \(1.568334667657704\).
-The hypotheses are an ordered-sweep criterion and four uniform
-angular estimates. Separately, we solve a linear extremal problem.
+receiver triangles. Under the ordered-sweep criterion and four
+normalized angular bounds of at most one, we obtain
+\(\liminf D(n)/n>1.568334666\) with angular slack above
+\(1.39\cdot10^{-9}\). The sharper bounds give \(1.568334667657704\)
+as a strict lower bound. Separately, we solve a linear extremal problem.
 Fixing the inner \(92\times92\) square of Y77 up to scale, we find
 that the largest mass allowed by the line tests is
 \(361423861/230299656\), even with arbitrary densities outside.
+We also solve the axis problem for arbitrary rectangular interiors.
 \par\bigskip
 \noindent Let \(D(n)\) be the largest size of a subset of
 \(\grid=\{0,\ldots,n-1\}^2\) with no three collinear points, and let
@@ -78,9 +80,10 @@ suggests separating the cost of checking an improvement from that of
 checking the entire table.
 
 \begin{theorem}[Conditional lower bound]\label{thm:main}
-Assume the ordered-sweep criterion of Prellberg~\cite[Theorem 2]{pre}
-and the validity of the uniform angular upper bounds specified in
-Section~\ref{sec:angles} for the three finite computations. Then
+Assume the ordered-sweep criterion of Prellberg~\cite[Theorem 2]{pre}.
+If the four normalized costs in Section~\ref{sec:angles} are at most
+one on their respective regions, then \(C>1.568334666\).
+With the sharper upper bounds in that section we obtain
 \[
   C\ \ge\ \frac{144537722971334025348082073}{92160000000000000000000000}
      \ >\ 1.568334667657704 .
@@ -188,7 +191,7 @@ triangulation and scale of Section~\ref{sec:passes} before letting
 
 \begin{lemma}\label{lem:reduce}
 If the full line tests have uniform slack and
-\(\sup_{p,\sigma}s^2K_\sigma(p)<1\), where \(\sigma\in\{\A,\B\}\),
+\(\sup_{p\in\sq,\,\sigma\in\{\A,\B\}}s^2K_\sigma(p)<1\),
 then \eqref{eq:sweep} holds for some fixed \(\epsilon>0\).
 \end{lemma}
 \begin{proof}
@@ -204,7 +207,7 @@ Choose one orientation per direction in \([0,\pi)\) and put
 For a receiver \(v\), let \(B_d\) be the sum of earlier masses on the
 line through \(v\) in direction \(d\). Then \(R_v\le\frac12\sum_d B_d^2\).
 Exclude directions parallel to cell edges, diagonals or level sets of
-any affine clock piece. These finitely many directions contribute
+any affine clock piece. Each piece is nonconstant, so only finitely many directions are excluded. They contribute
 \(O(1)\) by the full line bound. In all other directions a line
 meets \(O(K)\) pieces. On each, the strict clock prefix is an interval
 and at most one site ties. Counting blocks separately on each side gives
@@ -214,7 +217,7 @@ and at most one site ties. Counting blocks separately on each side gives
 For \(\A\) the ordinary and special fields \(f\) are \(X_{<p_v}\)
 and \(17X_{<p_v}\). For \(\B\) they are \(X+Y_{<p_v}\) and
 \(17Y_{<p_v}/16\). Squaring costs \(O(1/(nh)+1/n^2)\) per direction
-of height \(h\), hence \(O(1)\) in total over \(O(h)\) directions at each height.
+of height \(h\). Summing over \(O(h)\) directions for each \(1\le h\le n\) costs \(O(1)\).
 For an angular interval \(I\) and a direction class \(E\) (ordinary
 or special), primitive directions satisfy
 \[
@@ -536,8 +539,8 @@ How much mass could we add by changing only the two outer strips?
 We allow arbitrarily fine changes and impose only the line tests.
 
 \begin{proposition}[Sharp outer-strip bound]\label{prop:strip}
-Let \(U,V\) be nonnegative integrable fields on the unit square with
-well-defined line loads at most \(2\) as in Section~\ref{sec:passes}
+Let \(U,V\) be nonnegative Borel integrable functions on \(\sq\) with
+all applicable line loads defined on every line and at most \(2\) as in Section~\ref{sec:passes}
 with \(s=1\). Require \((U,V)=\alpha(X,Y)_{\Yc}\) pointwise on
 \([0,92/96)^2\) for one \(\alpha\ge0\). Then
 \[
@@ -595,7 +598,7 @@ lie inside the fixed square. The proposition gives no upper bound on \(C\).
 \sect{What the angular computations must certify}\label{sec:angles}
 \noindent Write \(\widehat K_\sigma\) for the costs in
 \eqref{eq:A}--\eqref{eq:B} with \(3/\pi^2\) replaced by
-\(\gamma=303964/10^6\). The following are the computational
+\(\gamma=303964/10^6\). The following are the sharper computational
 hypotheses of Theorem~\ref{thm:main}. Each inequality must hold for
 \emph{every} receiver in its indicated region, before scaling.
 \begin{center}\small
@@ -683,7 +686,7 @@ passes go to all four children. With \(R\) roots, \(V\) visits and
 that the children partition the parent and each accepted bound hold
 throughout~its~triangle.
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\begin{proof}[Proof of Theorem~\ref{thm:main}, sharper bounds]
 Lemma~\ref{lem:local} transfers the M85 pass-\(\A\) bound everywhere
 and its pass-\(\B\) bound through time \(1.980001\) to Y77.
 The first local computation covers the remaining receivers of Y77.
@@ -713,10 +716,10 @@ criterion now give a legal set of size at least
 Taking the lower limit gives the rational number in the theorem.
 \end{proof}
 
-\begin{corollary}[Stability under weaker angular bounds]
-Retain the ordered-sweep criterion and replace all four right-hand
+\begin{corollary}[Stability without fine tuning]
+For the first assertion of Theorem~\ref{thm:main}, retain the criterion and replace all four right-hand
 sides of Section~\ref{sec:angles} by \(1\), on the same regions.
-Then \(C>1.568334666\).
+Then \(C>1.568334666\), and even the unscaled table gives \(C>1.5683335\).
 \end{corollary}
 \begin{proof}
 The same transfers give \(\widehat K_\sigma\le1\) on Y7.
@@ -728,13 +731,6 @@ For \(s=1.000000738\), direct rational comparison gives
 \]
 At \(s=1\) the slack exceeds \(1.47\cdot10^{-6}\) and \(C>1.5683335\).
 \end{proof}
-
-\lead{Extent of the checks.}
-The Linux replay~\cite{audit} from the roots matches all 24 level
-summaries apart from timing. A diagnostic run used wider accumulators.
-An alternative geometric calculation made 560 interval comparisons
-at four addresses. These samples leave the uniform angular estimates,
-including their rounding, as hypotheses.
 
 \newpage
 \sect{Exact inputs and reproduction}\label{sec:data}
@@ -764,7 +760,7 @@ entries of Section~\ref{sec:patch}.
 \end{center}
 
 \lead{Reproduction.}
-From the root of revision \texttt{604b5f4} of~\cite{repo} use Python 3.9+
+For the v5 computations use the pinned kit \texttt{041c589} of~\cite{repo} with Python 3.9+
 and curl. The first command checks the pinned inputs, regenerates
 both tables, verifies line loads and checks log arithmetic. Replace
 \texttt{WORK} by the path it prints. The next two commands check the table arithmetic,
@@ -775,15 +771,32 @@ the extremizer of Proposition~\ref{prop:strip} and the stability bounds.
 \verb|M85=WORK/base/m85_p17_cert_final_96.dat|\\
 \verb|python3 -B paper/check_optimum.py "$M85" patches|
 \end{quote}
-\noindent A full replay requires a C++20 compiler with signed 128-bit
+\noindent The strict replay uses Clang with C++20, sanitizers and signed 128-bit
 integers. To recompute the angular bounds from the roots, run
 \begin{quote}\small\ttfamily
-\verb|python3 -B verify.py full --threads 3|
+\verb|python3 -B verify.py strict --threads 1|
 \end{quote}
 \noindent The quick check omits this traversal. No random seed is used.
 The full replay and diagnostic runs are documented in~\cite{audit}.
 
 \newpage
+\lead{Extent of the checks.}
+The Linux replay~\cite{audit} from the roots matches all 24 level
+summaries apart from timing. A diagnostic run used wider accumulators.
+An alternative geometric calculation made 560 interval comparisons
+at four addresses. These samples leave the uniform angular estimates,
+including their rounding, as hypotheses.
+
+\lead{Checks specific to v5.}
+The strict sample mode reproduces the four individual peak ratios.
+Its three generated C++ sources match the hashes of the earlier
+wide run. Section~\ref{ind} gives separate bounds on four boxes,
+using a different algorithm. For the finite controls of
+Theorem~\ref{axis} use \texttt{python3 -B paper/check\_axis.py}.
+The pinned kit identifies computational inputs and programs.
+Run the source consistency check from the same checkout as the
+manuscript being checked.
+
 \lead{Acknowledgements.}
 We build on the work of others. The mod-17 sweep, the M85 table and the
 interval verifier M83 are due to radon\_spectrist~\cite{dual}, whose proof
@@ -809,7 +822,7 @@ axis bound and extremizer in Proposition~\ref{prop:strip}.
 \href{https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/c6e3a84531843ae1889be87dad06ce40acc25dfb/prime-tail}{Prime-tail certificate}, revision \texttt{c6e3a84}.
 \bibitem{repo} A. Zakharov.
 \emph{Mod-17 witnesses Y77 and Y7}.
-\href{\repo/tree/604b5f4ed59c276b37d98ee4d7981a5c42a3ede3}{Code, patches and arithmetic checks}, revision \texttt{604b5f4} (pinned verification kit, including the strict root-count check).
+\href{\repo/tree/041c58924d659f3a4d139c35b4af35bb92f2946b}{Code, patches and arithmetic checks}, revision \texttt{041c589} (pinned verification kit, including the strict root-count check).
 \bibitem{audit} A. Zakharov.
 \emph{Mod-17 verification notes}.
 \href{\repo/blob/15bcb335952313f8edf883a1bf3697d626270d7b/docs/AUDIT.md}{Replays and diagnostics} and
@@ -931,4 +944,265 @@ bound of \(12582912000000000000>2^{63}-1\). The diagnostic replay
 therefore uses wider sums and checks the signed range at each node.
 Nonnegative increments then control intermediate sums as well.
 This last check depends on the replay.
+\newpage
+\sect{From the local test to M83}\label{map}
+\noindent We now trace Section~\ref{app} through the functions
+in the pinned \texttt{m83\_verify\_int128.cpp} of~\cite{dual}.
+We consider only the three root runs with the schedules of~\cite{repo},
+no sampling or restart. The argument assumes exact integer operations
+within the ranges discussed below. It gives checks on the code and
+its outputs, without assuming that arbitrary executions satisfy them.
+
+\lead{Coordinates and selection (lines 122--188, 451--535).}
+Here \(D,N\) denote \texttt{d}, \texttt{n} and \(R=8\).
+In \texttt{get}, let \(l,r\) be the two local numerators modulo \(D\),
+allowing \(D\) on the far boundary. The three coefficients
+\(D-\max(l,r),\min(l,r),|l-r|\) sum to \(D\). The third vertex is
+selected by the sign of \(l-r\), hence the stored time is \(D\) times
+the piecewise affine integer clock. In \texttt{chart}, if \(L,H\) are
+the extreme stored receiver times, a complete source has upper tick
+at most \(\lfloor L/D\rfloor\). Any strict earlier source must have
+lower tick at most \(\lfloor(H-1)/D\rfloor\).
+The corner prefix \texttt{at} returns the sum through the former
+threshold. The tree \texttt{straddlers} discards a block when its
+smallest lower tick exceeds the latter threshold or its largest upper
+tick is already complete. Sorting by lower tick and the recursive
+maximum prove these tests by induction on the block length.
+The full \(X\) contribution in pass \(\B\) bypasses both time tests.
+
+For the first bin, the receiver ordinate lies between
+\(y_l/D\) and \((y_l+1)/D\). Expanding by \(K/N\) gives the inclusive
+row indices from the ceiling of the lower endpoint minus one to the
+floor of the upper endpoint, clipped to the grid. For the other bins
+the rectangle test of Section~\ref{app} is unchanged by simultaneous
+negation of both difference intervals. A positive lower cutoff is
+rounded down, an upper cutoff includes its integer part. Truncation
+of a negative quotient toward zero cannot discard a positive feasible
+bin. A zero coefficient is tested by its sign condition directly.
+
+\lead{Whole cells (lines 144--148, 211--261).}
+Each call to \texttt{add\_corners} supplies the four signs of
+Section~\ref{app}. At a vertex the hinge argument, multiplied by
+\(DN\), is \(az+b\), with \(a=Dx-p_x^*\), \(b=N(p_y^*-Dy)\)
+and starred coordinates stored in grid numerators. For a positive
+weight the integer indices satisfying \(az+b>0\) form an interval.
+Starting and stopping the two coefficients in \texttt{inc} recovers
+the affine value there by prefix summation. Including a zero changes
+nothing. For a negative weight the test uses the sign of the sum
+of the three arguments at \(z=j+1/2\). This is affine in \(j\), so
+one interval \([l,r)\) selects the affine upper bound and the rest
+use zero. Endpoint updates alone would select the wrong right endpoint
+on bins \(l-1,r-1\). The subtraction at \(l\) and addition at \(r\)
+restore exactly the choice for the bin on the left. The first bin
+already has its own bound.
+
+\newpage
+\lead{Cut cells (lines 270--422).}
+In \texttt{cut}, consecutive vertices give outward normals
+\((\Delta y,-\Delta x)\), reversed under reflection. The horizontal
+and vertical edges give the two clock derivatives by signed differences.
+Moving the receiver to the right side yields precisely the fourth
+inequality of Section~\ref{app}. In \texttt{choose}, both endpoint
+denominators must have the same strict sign. Cross multiplication
+at the midpoint compares a constant numerator against affine
+denominators. With fixed signs, each comparison including tie priority
+is a half-interval. The sign pattern itself occupies an interval.
+Their intersection proves the contiguous-run property used by the
+binary search. A missing pair uses the cell width. Otherwise
+\texttt{empty} tests the two endpoint signs after clearing denominators
+at each vertex. Testing the first and last bins suffices for the
+whole run by separate affinity.
+
+For an endpoint \(t=j,j+1\), put \(z_0=2j+1\), \(A=aN\), \(B=b\)
+after sign normalization. The contribution in \texttt{apply} before
+rounding is \(uNRt/(A+Bt)\). Its tangent at \(z_0/2\), evaluated
+at \(t\), is
+\[
+ uNR\,\frac{4At+Bz_0^2}{(2A+Bz_0)^2}.
+\]
+The tangent is used for \(ABu>0\), the secant otherwise. The cases
+\(A=0\) or \(B=0\) reduce to a constant or a linear function.
+The two terms are rounded up and summed before taking positive parts.
+The single flag \texttt{use\_square} replaces all six entries together
+by the width bound \(DRt\), preserving interpolation.
+
+\lead{Scales and integer division (lines 55, 190--199, 424--449).}
+The accumulated endpoint numerator contains the factors \(DRt\)
+and integer heights in units of \(10^{-5}\). Thus multiplying by ten
+and dividing by \(DRtK\) gives projected length in millionths.
+For positive divisors C++ truncation followed by adding one for a
+positive remainder gives the ceiling even for signed inputs.
+For nonzero unsigned input \(v\), \(e>1\), set \(x=v-1\).
+Multiplying \(x\) by \(\lceil2^{64}/e\rceil\) and shifting by 64 gives
+either \(\lfloor x/e\rfloor\) or one more since \(x<2^{64}\).
+For the resulting quotient \(q\), \(qe\le x+e<2^{64}\) by
+\texttt{code/ranges.py}, since \(v\le8\cdot10^{18}\) and
+\(e\le\max(DKNR,3N)\). The test \(qe>x\) removes the excess before adding one.
+Zero and divisor one are direct cases. The shortcut for a numerator
+above \(8\cdot10^{17}\) forces the common cap before any square.
+Otherwise \texttt{integrate} rounds the two terms in Section~\ref{sec:angles}
+upward with divisors \(3,3j\). Values above twice the density limit
+also force the common cap. For the other bins either the sum of three
+nonnegative contributions is at most three caps or all three are
+replaced by one cap each.
+
+\newpage
+\lead{Scores and comparisons (lines 43--55, 520--550).}
+The outer loop in \texttt{eval} transposes twice, using both
+reflections each time. The three arrays store the chart sums for
+\(X_{<p}, X+Y_{<p},Y_{<p}\), respectively. A squared millionth, the
+bin width \(1/N\), and the factor \(303964/10^6\) give the denominator
+\(N10^{18}\) before the residue weights. In \texttt{blocking\_bounds},
+\(p=17\), \(k=1\) and \(p-k=16\) are integer parameters.
+The first coefficient is \(17(17+1)/18=17\). The other two are
+\[
+  \frac{17\cdot16^2}{18\cdot16^2},\qquad
+  \frac{17^2}{18\cdot16^2}.
+\]
+The two numerators are combined at the same vertex before maximizing.
+The comparison \texttt{less\_ratio} compares integer parts, terminating
+on unequal parts or a zero remainder. Taking reciprocals of the positive
+remainders reverses the order and reduces denominators, proving
+termination and correctness.
+
+\lead{Accumulator check.}
+Put \(L=8\cdot10^6\), the common rounded density bound for these inputs.
+The first bin adds at most \(L^2\) per chart. Each later bin adds at
+most \(3L^2\) to any one vertex. Thus every partial sum is at most
+\(S=12NL^2\). For \(N\le16384\) both \(S\) and
+\[
+ 303964\,(17\cdot16^2+17^2)\,S\,10^9
+\]
+fit in signed 128 bits. The latter dominates even the local threshold
+multiplication. The denominator times \(10^9\) is at most
+\(18\cdot16^2N10^{27}\). These checks concern the scores.
+The separate endpoint and difference-array bounds in
+\texttt{code/ranges.py} use the input-specific variations and clock
+gradients. The strict replay widens all nine sums and stops if any
+would be out of range before conversion. Its source hashes are checked
+against the archived wide replay.
+
+\lead{Tree reduction (lines 890--981).}
+With \(M=KD\), the root loops give two orientations when \(x<y\)
+and just the upper half when \(x=y\), hence \(M^2\) roots before
+time filtering. The generated verifiers keep only pass \(\B\) and
+require a vertex strictly above the integer cutoff times \(D\).
+In \texttt{causal}, the test is \(r<1\) for the base and
+\(10^9r<999999999\) for the patches. Only a passing bit is cleared.
+For orientation \(u\) the two diagonal children keep \(u\), and the
+offset \((1-u,u)\) receives both orientations. These four half-squares
+have disjoint interiors and fill the parent. The instrumented run checks
+this partition and the remaining mask in the serial reduction.
+The commands \texttt{verify.py strict} and \texttt{verify.py strict-sample} in the accompanying v5 checkout exercise the full and sampled paths respectively. The coverage argument requires completion from the roots, the stated
+input hashes and the validity of the local bounds at every accepted
+node. A successful test of four individual addresses alone cannot
+establish those conditions.
+\newpage
+\sect{An independent bound by column jumps}\label{ind}
+\noindent We give a second test on selected receiver squares. It uses
+neither the M83 clipping code nor its barycentric envelopes.
+In grid coordinates take a closed square of side \(1/D\) with lower
+corner \((x,y)/D\), where \(D,x,y\) are integers, \(D>0\) and \(0\le x,y<KD\). A clock diagonal
+can cross its interior only along its own diagonal, so the maximum
+receiver time occurs at a corner. Include an entire causal cell if
+its least corner time lies strictly below this maximum. This gives
+a fixed upper field for the whole square. The full first field in
+pass \(\B\) is retained everywhere.
+
+In a positive slope chart fix a column \([i,i+1]\). Extend its row
+densities by zero and write \(\delta_b\) for the jump at height \(b\).
+For \(m>0\) the projected length above that height is
+\[
+  w_b=\min\{1,\max\{0,i+1-p_x+(p_y-b)/m\}\}.
+\]
+Indeed the crossing is at \(p_x+(b-p_y)/m\). Summing \(\delta_b w_b\)
+recovers the column integral by telescoping. For a positive jump take
+the smallest \(p_x\) and largest \(p_y\) of the box. For a negative
+jump take the opposite endpoints. Once those are fixed, \(w_b\)
+is monotone in \(m\), so use the slope endpoint maximizing the signed
+term. Round each signed contribution upwards to a multiple of
+\(10^{-10}\) in integer height units. Jumps below the possible ordinate
+range telescope to the initial density, and those above vanish.
+For the bin containing zero use the largest density among the rows
+that can be reached in the column. Bound the total also by the grid
+size times the maximum allowed height. Divide by \(10^5K\), square
+and sum over the four charts with bin width \(1/N\). This gives
+uniform upper bounds before the positive combinations in Section~1.
+
+\begin{center}\small
+\begin{tabular}{llrrrll}
+\toprule
+Field & Pass & \(x\) & \(y\) & \(D\) & \(N\) & Upper bound\\
+\midrule
+M85 & A & 320 & 400 & 8 & 128 & 0.349196\\
+M85 & B & 0 & 64 & 8 & 128 & 0.038709\\
+Y77 & B & 372736 & 372736 & 4096 & 4096 & 0.999074\\
+Y7 & B & 11927552 & 11927552 & 65536 & 131072 & 0.999832\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The last column rounds the normalized costs upwards.
+The last two squares touch the maximum-clock vertex of each table.
+The program \texttt{paper/independent.py} accepts other squares and
+resolutions. It uses exact integer and rational operations, with an
+optional compiled inner loop. These four tests cover only the stated
+squares. A bound above one would be inconclusive because the source
+enlargement can overestimate even at high angular resolution.
+\newpage
+\sect{Arbitrary rectangular interiors}\label{general}
+\noindent The axis argument in Proposition~\ref{prop:strip} has a second
+regime in which leaving the outer corner empty loses mass.
+Let \(I=[0,a)\), \(J=[0,b)\), \(0<a,b<1\). Prescribe nonnegative
+Borel fields \(X,Y\) on \(I\times J\). For \(F=X+Y\) write
+\[
+ r(x)=\int_J F(x,y)\dd y,\qquad c(y)=\int_I F(x,y)\dd x,\qquad
+ H=\max\{\sup_I r,\sup_J c\}.
+\]
+Assume \(0<H<\infty\), set \(\alpha_*=2/H\) and
+\(M=\alpha_*\int_{I\times J}F\). All axis constraints are pointwise.
+
+\begin{theorem}[Axis optimum]\label{axis}
+Require \((U,V)=\alpha(X,Y)\) on \(I\times J\) for one \(\alpha\ge0\).
+Allow arbitrary nonnegative Borel extensions with every horizontal and
+vertical integral of \(U+V\) at most two. Then
+\[
+ \max\int_{\sq}(U+V)=\min\{2,\ M+2(1-a)+2(1-b)\}.
+\]
+The optimum is attained at \(\alpha_*\). At that scale the least
+corner mass among optimizers is \(g=[2(1-a-b)+M]_+\).
+\end{theorem}
+\begin{proof}
+Every admissible scale satisfies \(\alpha H\le2\). Integration over
+all verticals gives the first bound. Integration over the two exterior
+strips counts the corner twice, giving the second bound minus the
+actual corner mass.
+
+At scale \(\alpha_*\) let \(u(x)=2-\alpha_*r(x)\),
+\(v(y)=2-\alpha_*c(y)\), \(P=2a-M\), \(Q=2b-M\).
+These nonnegative residuals integrate to \(P,Q\), respectively.
+Put \(s=2(1-b)-g\), \(t=2(1-a)-g\).
+Then \(s=\min(P,2(1-b))\) and \(t=\min(Q,2(1-a))\).
+Outside the rectangle take \(U=0\) and define
+\[
+ V(x,y)=\begin{cases}
+ s\,u(x)/(P(1-b)) & x\in I,\ y\notin J,\\
+ t\,v(y)/(Q(1-a)) & x\notin I,\ y\in J,\\
+ g/((1-a)(1-b)) & x\notin I,\ y\notin J .
+ \end{cases}
+\]
+A term with zero denominator is defined to be zero. The first
+strip uses at most \(u(x)\) per inner vertical, the second at most
+\(v(y)\) per inner horizontal. Outer horizontals have load
+\((s+g)/(1-b)=2\), and outer verticals have load \((t+g)/(1-a)=2\).
+The mass is \(M+s+t+g\), as claimed. If \(g>0\), every optimizer at
+this scale has total mass two. Its outer strips must be saturated
+almost everywhere, forcing corner mass \(g\). If \(g=0\) the displayed
+extension already minimizes corner mass.
+\end{proof}
+\noindent For step fields on a common rational grid this gives a
+candidate for all line tests. Whenever it passes the nonaxis tests of
+Section~\ref{sec:lines}, the same optimum holds with those tests imposed.
+For Y77, \(a=b=92/96\), \(H=A/(96\cdot10^5)\) and \(g=0\).
+Substitution gives exactly the extension in Proposition~\ref{prop:strip}
+up to values on the outer boundary, which may be set to zero.
 \end{document}
