@@ -2,7 +2,9 @@
 
 [English preprint · LaTeX](paper/mod17.tex) · [Сборка PDF и проверка чисел](paper/README.md)
 
-**Условная нижняя оценка · препринт v5 · 21 декабря 2026 года**
+**Условная нижняя оценка · препринт v5.1 · 21 декабря 2026 года**
+
+[Снимок v5.1 для рецензирования](https://github.com/alexzah-droid/no-three-in-line-mod17/tree/cccaa85bb9ec3a8b7174192e29335487104a37de) · [Изменения с v5](https://github.com/alexzah-droid/no-three-in-line-mod17/compare/0f67a45dd4f0664064bb8aa51b48fce1dfb6100f...cccaa85bb9ec3a8b7174192e29335487104a37de) · [Состояние полного повтора](docs/STRICT-v51.md)
 
 [English summary](README.en.md) · [Условия снятия условности](docs/CONDITIONS.md) · [Итоги аудита v2](docs/AUDIT.md) · [Ответ на две рецензии v1](docs/RESPONSE.md) · [Как повторить](docs/REPRODUCE.md)
 
@@ -50,10 +52,10 @@ python3 -B verify.py quick
 
 ```bash
 python3 -B verify.py tails --threads 2
-python3 -B verify.py full --threads 2
+python3 -B verify.py strict --threads 2
 ```
 
-Режим `full` включает оба локальных дерева. Для пересчёта трёх деревьев достаточно одного запуска `full`. Он может занять много часов. Для проверки разрядности накопителей и отдельных угловых интегралов дополнительно нужны `trace.py` и `geometry.py`. [Все режимы, входы и ожидаемые результаты](docs/REPRODUCE.md).
+В v5.1 режимы `strict` и `full` выполняют один и тот же обход трёх деревьев со знаковыми 128-битными накопителями. Достаточно одного запуска. Он может занять много часов. Для выборочной проверки отдельных угловых интегралов используется `geometry.py`. [Все режимы, входы и ожидаемые результаты](docs/REPRODUCE.md).
 
 ## Что служит основанием для оценки
 

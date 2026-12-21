@@ -1,6 +1,6 @@
 """Small exact controls for the column-jump method. Run with python3 -B."""
 from fractions import Fraction as Q
-from independent import chart, clock
+from independent import chart, clock, envelope
 from pathlib import Path
 import sys
 import unittest
@@ -39,6 +39,13 @@ class Controls(unittest.TestCase):
                 self.assertGreaterEqual(q,lower/(n*200000**2))
                 if kernel:
                     self.assertEqual(q,chart(rows,x,y,d,n,kernel))
+
+    def test_asymmetric_input(self):
+        for idx in range(3):
+            fields = [[[0]*n for _ in range(n)] for n in (2,2,3)]
+            fields[idx][0][1] = 1
+            with self.assertRaisesRegex(ValueError, "symmetry"):
+                envelope(fields, "B", 0, 0, 1, 1)
 
     def test_diagonal(self):
         self.assertEqual(clock([[0,40],[50,6]],1,1,2),6)

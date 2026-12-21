@@ -14,12 +14,18 @@ def require(ok, label):
         raise ValueError(label)
 
 
-def fields(work, name, k):
+def fields(work, name, k, manifest="GENERATED.sha256"):
     data = (work / name).read_bytes()
     require(f"{sha256(data).hexdigest()}  {name}" in
-            (ROOT / "GENERATED.sha256").read_text().splitlines(), name)
+            (ROOT / manifest).read_text().splitlines(), name)
     rows = [list(map(int, row.split())) for row in data.splitlines()]
     require(rows[0] == [k, 17, 1, 4, 1, 100000, 1000000], "header")
+    t = rows[2*k+1:]
+    for i in range(k):
+        for j in range(k):
+            a, b = t[i][j:j+2]
+            c, d = t[i+1][j:j+2]
+            require(a != d or (a != b and a != c), f"flat triangle {name} {i} {j}")
     return rows[1:k+1], rows[k+1:2*k+1], rows[2*k+1:]
 
 
@@ -59,6 +65,7 @@ def atan_sum(q, count):
 
 
 def check(work):
+    fields(work / "base", "m85_p17_cert_final_96.dat", 96, "UPSTREAM.sha256")
     x, y, t = fields(work, "y77.dat", 96)
     u, v, refined = fields(work, "y7.dat", 192)
     counts = root_counts(t, 1980001), root_counts(refined, 2131900)
