@@ -1,0 +1,55 @@
+# No-three-in-line · two-pass mod-17 sweep (English summary)
+
+**Conditional lower bound. Not a published record. Not an unconditional theorem.**
+Russian is the main language of this repository; [README.md](README.md) is the full version.
+
+Let `D(n)` be the largest subset of the `n x n` grid with no three collinear points. Under the external hypotheses listed below, the preprint [paper/mod17.tex](paper/mod17.tex) shows
+
+```
+liminf D(n)/n  >=  144537722971334025348082073 / 92160000000000000000000000  >  1.568334667657704
+```
+
+| Witness | Grid | Unscaled mass | Conditional strict lower bound |
+|---|---:|---:|---:|
+| Prellberg (19 Dec 2026), prime-tail certificate | 96x96 | 1445362690 / 921600000 | 1.568320049862615 |
+| [Y77](patches/y77.json) | 96x96 | 1445370150 / 921600000 | 1.568328144486651 |
+| [Y7 on top of Y77](patches/y7.json) | 192x192 | 5781504647 / 3686400000 | 1.568334667657704 |
+
+The 1.568... figure is **our conditional candidate**. It is not a result taken from the literature. Y77 is a correction to the M85 table of radon_spectrist; it must not be added to Prellberg's table.
+
+## What the bound depends on
+
+1. The ordered-sweep criterion of T. Prellberg, arXiv:2612.12629v1, Theorem 2.
+2. Four uniform angular upper bounds (interval verifier M83 and our local reruns). Their coverage and rounding direction are checked only by our programs and by the upstream ones. Several replays of the same algorithm do not rule out a common error in the geometry.
+
+Section 2 applies the two-pass reduction of radon_spectrist to the refined grid. The uniformity argument (Lemma 2) and the passage to the liminf are our own arguments in the preprint and also await independent checking. We have not formalised this result in Lean. See [docs/CONDITIONS.md](docs/CONDITIONS.md) for what would be needed to remove each condition.
+
+## Please check (open questions)
+
+1. Does Theorem 2 of the sweep criterion apply to the fixed two-pass construction after refinement?
+2. Is the uniformity argument of Lemma 2 sufficient when the maximising receiver varies?
+3. Are the M85 and Y77 estimates inherited under the exact clock change (Proposition 3) and the repeated localisation (Lemma 4)?
+4. Do the M83 majorants transfer to the whole region of refined triangles? This is the main open point.
+5. Does the explicit extension in Proposition 5 attain the claimed optimum under all line tests?
+
+## Another bound in this project
+
+A different, earlier construction (see the [Lean 4 project](https://github.com/alexzah-droid/no-three-in-line-lean4)) gives `liminf D(n)/n >= 1566451108197/1024000000000 ~ 1.5297374`. It also relies on Theorem 2 of Prellberg and an analytic reduction outside Lean, so it is not unconditional either. The two numbers belong to different constructions and are not combined here.
+
+## Verify
+
+```bash
+git clone https://github.com/alexzah-droid/no-three-in-line-mod17.git
+cd no-three-in-line-mod17
+git checkout --detach 604b5f4ed59c276b37d98ee4d7981a5c42a3ede3
+git rev-parse HEAD
+sha256sum -c SHA256SUMS            # shasum -a 256 -c on macOS
+python3 -B verify.py quick         # Python 3.9+, curl; regenerates the tables and the arithmetic
+python3 -B paper/check_source.py   # main numbers, theorem fraction, margins and figure recomputed from, or matched against, mod17.tex
+```
+
+`verify.py full --threads 3` additionally recomputes the angular bounds from the roots (C++20 compiler with 128-bit integers). The checkout pins the verification kit used by the paper. Read the downloaded code before running it: the manifest checks integrity of a revision, not authorship.
+
+## Credits
+
+radon_spectrist (DualverseAI): the mod-17 sweep, the M85 table, the M83 verifier; the clock is credited there to Alswek123. T. Prellberg: the ordered-sweep criterion, his certificate tooling and the late update. Codex and a separate Astra review assisted with code, calculations and the audit.

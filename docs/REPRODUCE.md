@@ -7,12 +7,16 @@
 Проверочная часть работает на стандартной библиотеке Python 3.9+ без NumPy. Для загрузки нужен curl. Для угловой проверки требуется компилятор C++20 с `__int128`, поддержкой потоков и `-ftrapv`. Испытана сборка на macOS x86_64 с Python 3.9.6 и Apple Clang 21.0.0. Исходная проверяющая программа допускает от одного до четырёх потоков. Не используйте `python -O` и `PYTHONOPTIMIZE`. Каждый запуск создаёт новую рабочую папку, печатает её путь после `WORK` и сохраняет в ней входы и результаты. Выбор папки возможен через `--work-root /path/to/existing/folder`. Случайные числа в проверке не используются.
 
 ```bash
-git clone --branch audit/mod17-v2 https://github.com/alexzah-droid/no-three-in-line-mod17.git
+git clone https://github.com/alexzah-droid/no-three-in-line-mod17.git
 cd no-three-in-line-mod17
+git checkout --detach 604b5f4ed59c276b37d98ee4d7981a5c42a3ede3
 git rev-parse HEAD
 shasum -a 256 -c SHA256SUMS
 python3 -B verify.py quick
+python3 -B paper/check_source.py
 ```
+
+Зафиксирован комплект проверки статьи. Для сборки самой статьи используйте исходник v4 из проверяемой редакции.
 
 На Linux можно использовать `sha256sum -c SHA256SUMS`. Сначала проверьте содержимое загруженного кода. Манифест подтверждает целостность относительно данной ревизии, сам по себе он не удостоверяет автора. Данные и тексты программ восстанавливаются одинаково во всех режимах.
 
