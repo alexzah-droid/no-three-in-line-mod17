@@ -70,6 +70,7 @@ as a strict lower bound. Separately, we solve a linear extremal problem.
 Fixing the inner \(92\times92\) square of Y77 up to scale, we find
 that the largest mass allowed by the line tests is
 \(361423861/230299656\), even with arbitrary densities outside.
+We also solve the axis problem for arbitrary rectangular interiors.
 \par\bigskip
 \noindent Let \(D(n)\) be the largest size of a subset of
 \(\grid=\{0,\ldots,n-1\}^2\) with no three collinear points, and let
@@ -1135,4 +1136,61 @@ resolutions. It uses exact integer and rational operations, with an
 optional compiled inner loop. These four tests cover only the stated
 squares. A bound above one would be inconclusive because the source
 enlargement can overestimate even at high angular resolution.
+\newpage
+\sect{Arbitrary rectangular interiors}\label{general}
+\noindent The axis argument in Proposition~\ref{prop:strip} has a second
+regime in which leaving the outer corner empty loses mass.
+Let \(I=[0,a)\), \(J=[0,b)\), \(0<a,b<1\). Prescribe nonnegative
+Borel fields \(X,Y\) on \(I\times J\). For \(F=X+Y\) write
+\[
+ r(x)=\int_J F(x,y)\dd y,\qquad c(y)=\int_I F(x,y)\dd x,\qquad
+ H=\max\{\sup_I r,\sup_J c\}.
+\]
+Assume \(0<H<\infty\), set \(\alpha_*=2/H\) and
+\(M=\alpha_*\int_{I\times J}F\). All axis constraints are pointwise.
+
+\begin{theorem}[Axis optimum]\label{axis}
+Require \((U,V)=\alpha(X,Y)\) on \(I\times J\) for one \(\alpha\ge0\).
+Allow arbitrary nonnegative Borel extensions with every horizontal and
+vertical integral of \(U+V\) at most two. Then
+\[
+ \max\int_{\sq}(U+V)=\min\{2,\ M+2(1-a)+2(1-b)\}.
+\]
+The optimum is attained at \(\alpha_*\). At that scale the least
+corner mass among optimizers is \(g=[2(1-a-b)+M]_+\).
+\end{theorem}
+\begin{proof}
+Every admissible scale satisfies \(\alpha H\le2\). Integration over
+all verticals gives the first bound. Integration over the two exterior
+strips counts the corner twice, giving the second bound minus the
+actual corner mass.
+
+At scale \(\alpha_*\) let \(u(x)=2-\alpha_*r(x)\),
+\(v(y)=2-\alpha_*c(y)\), \(P=2a-M\), \(Q=2b-M\).
+These nonnegative residuals integrate to \(P,Q\), respectively.
+Put \(s=2(1-b)-g\), \(t=2(1-a)-g\).
+Then \(s=\min(P,2(1-b))\) and \(t=\min(Q,2(1-a))\).
+Outside the rectangle take \(U=0\) and define
+\[
+ V(x,y)=\begin{cases}
+ s\,u(x)/(P(1-b)) & x\in I,\ y\notin J,\\
+ t\,v(y)/(Q(1-a)) & x\notin I,\ y\in J,\\
+ g/((1-a)(1-b)) & x\notin I,\ y\notin J .
+ \end{cases}
+\]
+A term with zero denominator is defined to be zero. The first
+strip uses at most \(u(x)\) per inner vertical, the second at most
+\(v(y)\) per inner horizontal. Outer horizontals have load
+\((s+g)/(1-b)=2\), and outer verticals have load \((t+g)/(1-a)=2\).
+The mass is \(M+s+t+g\), as claimed. If \(g>0\), every optimizer at
+this scale has total mass two. Its outer strips must be saturated
+almost everywhere, forcing corner mass \(g\). If \(g=0\) the displayed
+extension already minimizes corner mass.
+\end{proof}
+\noindent For step fields on a common rational grid this gives a
+candidate for all line tests. Whenever it passes the nonaxis tests of
+Section~\ref{sec:lines}, the same optimum holds with those tests imposed.
+For Y77, \(a=b=92/96\), \(H=A/(96\cdot10^5)\) and \(g=0\).
+Substitution gives exactly the extension in Proposition~\ref{prop:strip}
+up to values on the outer boundary, which may be set to zero.
 \end{document}
