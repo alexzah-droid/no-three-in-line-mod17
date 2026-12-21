@@ -731,13 +731,6 @@ For \(s=1.000000738\), direct rational comparison gives
 At \(s=1\) the slack exceeds \(1.47\cdot10^{-6}\) and \(C>1.5683335\).
 \end{proof}
 
-\lead{Extent of the checks.}
-The Linux replay~\cite{audit} from the roots matches all 24 level
-summaries apart from timing. A diagnostic run used wider accumulators.
-An alternative geometric calculation made 560 interval comparisons
-at four addresses. These samples leave the uniform angular estimates,
-including their rounding, as hypotheses.
-
 \newpage
 \sect{Exact inputs and reproduction}\label{sec:data}
 \noindent The table gives the entire Y77 correction to M85. Each
@@ -786,6 +779,13 @@ integers. To recompute the angular bounds from the roots, run
 The full replay and diagnostic runs are documented in~\cite{audit}.
 
 \newpage
+\lead{Extent of the checks.}
+The Linux replay~\cite{audit} from the roots matches all 24 level
+summaries apart from timing. A diagnostic run used wider accumulators.
+An alternative geometric calculation made 560 interval comparisons
+at four addresses. These samples leave the uniform angular estimates,
+including their rounding, as hypotheses.
+
 \lead{Acknowledgements.}
 We build on the work of others. The mod-17 sweep, the M85 table and the
 interval verifier M83 are due to radon\_spectrist~\cite{dual}, whose proof
@@ -935,7 +935,7 @@ Nonnegative increments then control intermediate sums as well.
 This last check depends on the replay.
 \newpage
 \sect{From the local test to M83}\label{map}
-\noindent This section identifies the operations implementing Section~\ref{app}
+\noindent We now trace Section~\ref{app} through the functions
 in the pinned \texttt{m83\_verify\_int128.cpp} of~\cite{dual}.
 We consider only the three root runs with the schedules of~\cite{repo},
 no sampling or restart. The argument assumes exact integer operations
@@ -943,7 +943,7 @@ within the ranges discussed below. It gives checks on the code and
 its outputs, without assuming that arbitrary executions satisfy them.
 
 \lead{Coordinates and selection (lines 122--188, 451--535).}
-Write \(D=\texttt{d}\), \(N=\texttt{n}\), \(R=8\) in this section.
+Here \(D,N\) denote \texttt{d}, \texttt{n} and \(R=8\).
 In \texttt{get}, let \(l,r\) be the two local numerators modulo \(D\),
 allowing \(D\) on the far boundary. The three coefficients
 \(D-\max(l,r),\min(l,r),|l-r|\) sum to \(D\). The third vertex is
@@ -1084,4 +1084,55 @@ The commands \texttt{verify.py strict} and \texttt{verify.py strict-sample} in t
 input hashes and the validity of the local bounds at every accepted
 node. A successful test of four individual addresses alone cannot
 establish those conditions.
+\newpage
+\sect{An independent bound by column jumps}\label{ind}
+\noindent We give a second test on selected receiver squares. It uses
+neither the M83 clipping code nor its barycentric envelopes.
+In grid coordinates take a closed square of side \(1/D\) with lower
+corner \((x,y)/D\), for positive integer \(D\). A clock diagonal
+can cross its interior only along its own diagonal, so the maximum
+receiver time occurs at a corner. Include an entire causal cell if
+its least corner time lies strictly below this maximum. This gives
+a fixed upper field for the whole square. The full first field in
+pass \(\B\) is retained everywhere.
+
+In a positive slope chart fix a column \([i,i+1]\). Extend its row
+densities by zero and write \(\delta_b\) for the jump at height \(b\).
+For \(m>0\) the projected length above that height is
+\[
+  w_b=\min\{1,\max\{0,i+1-p_x+(p_y-b)/m\}\}.
+\]
+Indeed the crossing is at \(p_x+(b-p_y)/m\). Summing \(\delta_b w_b\)
+recovers the column integral by telescoping. For a positive jump take
+the smallest \(p_x\) and largest \(p_y\) of the box. For a negative
+jump take the opposite endpoints. Once those are fixed, \(w_b\)
+is monotone in \(m\), so use the slope endpoint maximizing the signed
+term. Round each signed contribution upwards to a multiple of
+\(10^{-10}\) in integer height units. Jumps below the possible ordinate
+range telescope to the initial density, and those above vanish.
+For the bin containing zero use the largest density among the rows
+that can be reached in the column. Bound the total also by the grid
+size times the maximum allowed height. Divide by \(10^5K\), square
+and sum over the four charts with bin width \(1/N\). This gives
+uniform upper bounds before the positive combinations in Section~1.
+
+\begin{center}\small
+\begin{tabular}{llrrrll}
+\toprule
+Field & Pass & \(x\) & \(y\) & \(D\) & \(N\) & Upper bound\\
+\midrule
+M85 & A & 320 & 400 & 8 & 128 & 0.349196\\
+M85 & B & 0 & 64 & 8 & 128 & 0.038709\\
+Y77 & B & 372736 & 372736 & 4096 & 4096 & 0.999074\\
+Y7 & B & 11927552 & 11927552 & 65536 & 131072 & 0.999832\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The last column rounds the normalized costs upwards.
+The last two squares touch the maximum-clock vertex of each table.
+The program \texttt{paper/independent.py} accepts other squares and
+resolutions. It uses exact integer and rational operations, with an
+optional compiled inner loop. These four tests cover only the stated
+squares. A bound above one would be inconclusive because the source
+enlargement can overestimate even at high angular resolution.
 \end{document}
