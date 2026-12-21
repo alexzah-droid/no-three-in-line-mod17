@@ -16,7 +16,7 @@
 \makeatletter
 \def\ps@note{\def\@oddhead{\small\sffamily\color{ash}Alexander Zakharov\hfil
   Local refinement of a mod-17 sweep}\let\@evenhead\@oddhead
-  \def\@oddfoot{\small\sffamily\color{ash}Preprint\enspace / \enspace 20 December 2026\hfil\thepage}
+  \def\@oddfoot{\small\sffamily\color{ash}Preprint\enspace / \enspace 21 December 2026\hfil\thepage}
   \let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{note}
@@ -36,6 +36,7 @@
 \newcommand{\Yc}{\mathrm{Y77}}
 \newcommand{\Yf}{\mathrm{Y7}}
 \newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \setlength{\parindent}{1.2em}
@@ -46,7 +47,7 @@
 \raggedbottom
 \begin{document}
 \thispagestyle{empty}
-\noindent{\small\sffamily\color{teal}\bfseries COMBINATORICS\hfill PREPRINT\enspace / \enspace 20 DECEMBER 2026}
+\noindent{\small\sffamily\color{teal}\bfseries COMBINATORICS\hfill PREPRINT\enspace / \enspace 21 DECEMBER 2026}
 \par\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.8pt}}
 \par\vspace{10pt}
 {\raggedright\color{ink}\fontsize{22}{26}\selectfont\bfseries
@@ -63,13 +64,11 @@ of radon\_spectrist this lets us reuse a coarse certificate and check
 a seven-cell correction at twice the resolution, starting from 198
 receiver triangles. The resulting conditional lower bound for
 \(\liminf D(n)/n\) exceeds \(1.568334667657704\).
-The bound is conditional on external hypotheses, and it is not claimed as
-a published record. The hypotheses and five points for independent
-checking are listed at the end of Section~8.
-We also show a limitation of local search. If both fields of the
-\(96\times96\) table Y77 are fixed up to a common scale on the inner
-\(92\times92\) square, the mod-17 line constraints keep the mass below
-\(1.57\) however finely the two outer strips are subdivided.
+The hypotheses are an ordered-sweep criterion and four uniform
+angular estimates. Separately, we solve a linear extremal problem.
+Fixing the inner \(92\times92\) square of Y77 up to scale, we find
+that the largest mass allowed by the line tests is
+\(361423861/230299656\), even with arbitrary densities outside.
 \par\bigskip
 \noindent Let \(D(n)\) be the largest size of a subset of
 \(\grid=\{0,\ldots,n-1\}^2\) with no three collinear points, and let
@@ -108,7 +107,9 @@ Y7 after Y77 & \(192^2\) & \(5781504647/3686400000\) & \(1.568334667657704\)\\
 \noindent The first two rows are distinct modifications of M85. With the common
 scale \(s\) of Section~\ref{sec:close}, the gain of the last row over
 the first is exactly \(s\cdot53887/3686400000\), about
-\(1.462\times10^{-5}\). This comparison refers to the specified tables only.
+\(1.462\times10^{-5}\). The seven fine cells contribute
+\(24047/53887\) of this difference (about \(44.62\%\)).
+This comparison concerns the specified tables only.
 
 \newpage
 \sect{Two passes and their blocking costs}\label{sec:passes}
@@ -303,7 +304,10 @@ Equation~\eqref{eq:A} contains no \(Y\). At such a receiver all changed
 cells are disjoint from the strict prefix in~\eqref{eq:B}.
 \end{proof}
 
-\noindent This is Prellberg's late-receiver principle~\cite{tail}.
+\noindent Kawane used time superlevel sets in an earlier construction
+(see~\cite[reference 9]{dual}). Prellberg~\cite{tail} modified existing
+cells of M85. Here the exact change of clock lets us carry a certificate
+across a change of mesh and then apply the same locality argument again.
 One must still check every receiver triangle with maximum time above
 \(c\), including those outside the edited cells. Its maximum occurs at
 a vertex. Full line loads have no time cutoff and must be checked globally.
@@ -526,35 +530,66 @@ Field & \(h_0\) & Tested & Maximum for \(h<h_0\) & Bound for \(h\ge h_0\)\\
 \noindent These are unscaled values for Y7. The largest is \(2499/1250\).
 The same maximum holds for M85 and Y77.
 
-\begin{proposition}[An outer-strip bound]\label{prop:strip}
-Let \(U,V\) be nonnegative integrable fields on the unit square, with
-scale absorbed. On \([0,92/96)^2\) require \((U,V)=\alpha(X,Y)_{\Yc}\)
-pointwise for one \(\alpha\ge0\). If the loads of Section~\ref{sec:passes}
-for \(U,V\) with \(s=1\) exist and are at most \(2\), then
+\newpage
+\lead{Sharpness for a fixed interior.}
+How much mass could we add by changing only the two outer strips?
+We allow arbitrarily fine changes and impose only the line tests.
+
+\begin{proposition}[Sharp outer-strip bound]\label{prop:strip}
+Let \(U,V\) be nonnegative integrable fields on the unit square with
+well-defined line loads at most \(2\) as in Section~\ref{sec:passes}
+with \(s=1\). Require \((U,V)=\alpha(X,Y)_{\Yc}\) pointwise on
+\([0,92/96)^2\) for one \(\alpha\ge0\). Then
 \[
- \m:=\int_{\sq}(U+V)\le\frac{774469433}{493437648}<1.569538595483 .
+ \max\m=\frac{361423861}{230299656}<1.569363442732,
+ \qquad \m=\int_{\sq}(U+V).
 \]
 \end{proposition}
 \begin{proof}
-In coarse grid units the chord \(5x+3y=175\) lies in the fixed square.
-Its direction \((3,-5)\) satisfies \(3+4(-5)=-17\). Parametrize by
-\((3t,175/3-5t)\), \(0\le t\le175/15\). Every cell crossing occurs at
-a multiple of \(1/15\). Evaluating \(17X\) at the 175 midpoints and
-dividing the sum by \(15\cdot96\) gives \(71959657/36000000\) before
-scaling. Hence \(\alpha\le72000000/71959657\).
-
-The fixed square has height sum \(1\,292\,162\,340\). Integrate the
-ordinary axis bounds over two strips of width \(4/96\). Counting their
-overlap twice can only increase the result. Thus
+Write \(r_i=10^5\sum_{j<92}(X_{ij}+Y_{ij})\) for Y77, \(0\le i<92\).
+Summing the integer heights gives
 \[
- \m\le\frac{72000000}{71959657}\cdot
-        \frac{1292162340}{921600000}+\frac{16}{96}.
- \qedhere
+ A=\max_i r_i=r_1=19191638,\qquad R=\sum_i r_i=1292162340.
 \]
+The vertical line \(x=1.5/96\) alone forces
+\(\alpha A/(96\cdot10^5)\le2\). Integrate the vertical bounds over
+the right strip and the horizontal bounds over the top strip. The
+corner is counted twice and has nonnegative mass. Hence
+\[
+ \m\le\frac{19200000}{A}\frac{R}{96^2\cdot10^5}+\frac{16}{96}.
+\]
+For equality take \(\alpha=19200000/A\) and \(B=92A-R=473468356\).
+Outside the fixed square set \(U=0\) and set \(V=0\) except on
+the following half-open cells of the original grid:
+\[
+ V_{ij}=V_{ji}=192(A-r_i)/B,\qquad i<92\le j<96.
+\]
+Each outer row now has load \(2\). Each inner row gains
+\(8(A-r_i)/B\le 2(A-r_i)/A\) since \(B\ge4A\).
+Symmetry gives the column tests. The corner is empty.
+
+For completeness the remaining tests are given below. For each field
+sum the strip maxima and divide by \(96h_0\) for the last column.
+For the preceding column enumerate coprime pairs with \(a>0\),
+\(b\ne0\), \(h<h_0\), filter by the residue rule and maximize over
+integer knots as above. The script \texttt{paper/check\_optimum.py}
+implements these finite sums.
+\begin{center}\small
+\begin{tabular}{lrrll}
+\toprule
+Field & \(h_0\) & Pairs & Peak below \(h_0\) & Tail bound\\
+\midrule
+\(U+V\)&3&6&\(19191302/9595819\)&\(2162056828434257/1135829161600891\)\\
+\(17U\)&11&8&\(287838628/143937285\)&\(207385074/105554009\)\\
+\(17V/16\)&3&0&---&\(92674632190009891/54519799756842768\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+All bounds are below \(2\), proving feasibility and equality.
 \end{proof}
-\noindent This obstruction is independent of the clock and mesh in the
-strips. Y7 changes the interior of this square, so the proposition does
-not limit all refinements or give an upper bound on \(C\).
+\noindent With strict line bounds the same supremum follows by scaling
+down. Angular feasibility of this extension is open. All seven Y7 edits
+lie inside the fixed square. The proposition gives no upper bound on \(C\).
 
 \newpage
 \sect{What the angular computations must certify}\label{sec:angles}
@@ -600,7 +635,7 @@ convex interpolation in position and slope. For a negative coefficient
 \(c\), either \(0\) or \(ch\) bounds \(c[h]_+\) from above. One choice
 must work across the product of triangle and slope interval. Partly
 visible cells also require clipping by the clock half-plane. Details
-of these bounds, including the first slope interval, are in~\cite{audit}.
+of these bounds, including the first slope interval, appear in Section~\ref{app} and~\cite{audit}.
 
 \lead{Why the interpolation matters.}
 For a bin \(Nm=j+t\), \(j\ge1,\ 0\le t\le1\), an interpolated
@@ -678,6 +713,22 @@ criterion now give a legal set of size at least
 Taking the lower limit gives the rational number in the theorem.
 \end{proof}
 
+\begin{corollary}[Stability under weaker angular bounds]
+Retain the ordered-sweep criterion and replace all four right-hand
+sides of Section~\ref{sec:angles} by \(1\), on the same regions.
+Then \(C>1.568334666\).
+\end{corollary}
+\begin{proof}
+The same transfers give \(\widehat K_\sigma\le1\) on Y7.
+For \(s=1.000000738\), direct rational comparison gives
+\[
+ s\frac{2499}{1250}<2,\qquad
+ 1-\frac{3s^2}{\gamma\pi_-^2}>1.39\cdot10^{-9},\qquad
+ s\frac{5781504647}{3686400000}>1.568334666.
+\]
+At \(s=1\) the slack exceeds \(1.47\cdot10^{-6}\) and \(C>1.5683335\).
+\end{proof}
+
 \lead{Extent of the checks.}
 The Linux replay~\cite{audit} from the roots matches all 24 level
 summaries apart from timing. A diagnostic run used wider accumulators.
@@ -712,30 +763,17 @@ entries of Section~\ref{sec:patch}.
 \end{tabular*}
 \end{center}
 
-\lead{Status and points for independent checking.}
-The result is conditional. It rests on (i)~the ordered-sweep criterion~\cite{pre},
-(ii)~the two-pass reduction of~\cite{dual} applied to the refined grid, and
-(iii)~the uniform angular upper bounds of Section~\ref{sec:angles}, whose
-coverage and rounding direction are checked only by our own programs and by
-those of~\cite{dual}. It is not an unconditional bound and it is not a published
-record. We would be grateful for a check of the following points.
-\begin{enumerate}\small
-\item Whether Theorem~2 of~\cite{pre} applies to the fixed two-pass construction after refinement.
-\item Whether the uniformity argument in Lemma~\ref{lem:reduce} is sufficient when the maximising receiver varies.
-\item Whether the M85 and Y77 estimates are inherited under the exact clock change of Proposition~\ref{prop:clock} and the repeated localisation.
-\item Whether the M83 majorants transfer to the whole region of refined triangles (the main open point).
-\item Whether Proposition~\ref{prop:strip} is a useful restriction on further local search.
-\end{enumerate}
-
 \lead{Reproduction.}
-From the root of revision \texttt{de39524} of~\cite{repo} use Python 3.9+
+From the root of revision \texttt{604b5f4} of~\cite{repo} use Python 3.9+
 and curl. The first command checks the pinned inputs, regenerates
 both tables, verifies line loads and checks log arithmetic. Replace
-\texttt{WORK} by the path it prints. The second command also verifies
-the chord and interior sum of Proposition~\ref{prop:strip}.
+\texttt{WORK} by the path it prints. The next two commands check the table arithmetic,
+the extremizer of Proposition~\ref{prop:strip} and the stability bounds.
 \begin{quote}\small\ttfamily
 \verb|python3 -B verify.py quick|\\
-\verb|python3 -B paper/check.py WORK|
+\verb|python3 -B paper/check.py WORK|\\
+\verb|M85=WORK/base/m85_p17_cert_final_96.dat|\\
+\verb|python3 -B paper/check_optimum.py "$M85" patches|
 \end{quote}
 \noindent A full replay requires a C++20 compiler with signed 128-bit
 integers. To recompute the angular bounds from the roots, run
@@ -745,6 +783,7 @@ integers. To recompute the angular bounds from the roots, run
 \noindent The quick check omits this traversal. No random seed is used.
 The full replay and diagnostic runs are documented in~\cite{audit}.
 
+\newpage
 \lead{Acknowledgements.}
 We build on the work of others. The mod-17 sweep, the M85 table and the
 interval verifier M83 are due to radon\_spectrist~\cite{dual}, whose proof
@@ -753,7 +792,8 @@ We thank T. Prellberg for the ordered-sweep criterion~\cite{pre}, for his
 certificate tooling and for the late update~\cite{tail}, which this note
 reuses as the starting point. Codex assisted with code, calculations and
 writing. A separate Astra review identified the need to specify
-cellwise constancy in Lemma~\ref{lem:reduce}.
+cellwise constancy in Lemma~\ref{lem:reduce} and suggested the
+axis bound and extremizer in Proposition~\ref{prop:strip}.
 
 \begingroup\small
 \begin{thebibliography}{9}
@@ -769,11 +809,126 @@ cellwise constancy in Lemma~\ref{lem:reduce}.
 \href{https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/c6e3a84531843ae1889be87dad06ce40acc25dfb/prime-tail}{Prime-tail certificate}, revision \texttt{c6e3a84}.
 \bibitem{repo} A. Zakharov.
 \emph{Mod-17 witnesses Y77 and Y7}.
-\href{\repo/tree/de395246354b4f3fcb47558d3482f370f87fe59d}{Code, patches and arithmetic checks}, revision \texttt{de39524} (pinned verification kit, including the strict root-count check).
+\href{\repo/tree/604b5f4ed59c276b37d98ee4d7981a5c42a3ede3}{Code, patches and arithmetic checks}, revision \texttt{604b5f4} (pinned verification kit, including the strict root-count check).
 \bibitem{audit} A. Zakharov.
 \emph{Mod-17 verification notes}.
 \href{\repo/blob/15bcb335952313f8edf883a1bf3697d626270d7b/docs/AUDIT.md}{Replays and diagnostics} and
 \href{\repo/blob/15bcb335952313f8edf883a1bf3697d626270d7b/docs/GEOMETRY.md}{geometry of the envelopes}, revision \texttt{15bcb33}.
 \end{thebibliography}
 \endgroup
+\newpage
+\sect{Appendix. A sufficient certificate on one triangle}\label{app}
+\noindent This appendix derives a local test and the rule for composing
+tests. Verifying these rules and the resulting bounds on the actual
+traces would suffice to establish the four estimates of
+Section~\ref{sec:angles}. Other proofs of those estimates would work as well.
+
+\lead{Local test.}
+Use grid coordinates in one chart. Let \(P\) be a receiver triangle,
+\(p=\sum_i\lambda_i p_i\), and \(z=Nm=j+t\), \(0\le t\le1\).
+Write \(F\) for the nonnegative projected chord integral, in physical
+units, of one of the fields entering a square in the cost. For \(j>0\)
+it suffices to supply nonnegative endpoints \(a_i,b_i\) such that, for every \(p\) and almost every slope in the bin,
+\[
+ zF(p,z)\le\sum_i\lambda_i\big((1-t)ja_i+t(j+1)b_i\big).
+\]
+Indeed, division by \(z\), Jensen's inequality and Section~\ref{sec:angles}
+bound the integral of \(F^2\) over the bin by
+\[
+ \frac1N\sum_i\lambda_i
+ \left(\frac{a_i^2+a_ib_i+b_i^2}{3}
+       +\frac{b_i(b_i-a_i)_+}{3j}\right).
+\]
+The following construction supplies the endpoints. All source
+contributions are weighted by their densities and divided by the grid
+size \(K\) when converting projected lengths to physical units.
+
+\lead{Source selection.}
+For a causal field, include a whole cell if its maximum clock value is
+at most the minimum on \(P\). Discard it if its minimum is at least
+the maximum on \(P\). In the remaining cells split along the clock
+diagonal and enlarge the strict prefix to a closed half-plane.
+These tests use extrema at vertices. For the complete first field
+in the second pass all cells are included. If coordinate differences
+from receiver to source lie in \([a,b]\times[f,g]\), intersection
+requires \(bm\ge f\) and \(am\le g\). Reject a bin only if no slope
+can satisfy both, disregarding isolated endpoints of measure zero.
+
+\lead{The bin at zero.}
+For \(0\le m\le 1/N\), every source ordinate is within \(K/N\) of
+the receiver ordinate. In each column take the largest possible
+density among rows meeting the vertical projection of \(P\) expanded
+by \(K/N\) on both sides, using zero for an empty set. A line projects
+to length at most one per column. The sum of these maxima divided by
+\(K\) therefore bounds \(F\) throughout the bin. Square this common
+bound and divide by \(N\). No division by the slope occurs.
+
+\lead{Whole cells at positive slope.}
+Intersect the vertical extent of a cell with the vertical projection
+of the line segment in its column. The overlap is \(m\) times the
+projected length. It is the alternating sum of the four positive parts
+in Section~\ref{sec:angles}, with signs \(-,+,-,+\) counterclockwise
+from the lower left. Multiply by \(N\) to obtain the numerator for
+\(z\). Interpolate positive terms successively over \(P\) and the bin.
+For each negative term use a single affine-in-each-variable upper
+bound throughout the product. Choosing the smaller bound separately
+at each of the six nodes could underestimate the interior.
+
+\newpage
+\lead{Partly visible cells.}
+Parametrize a source point by \(p+(u,mu)\). The three edge inequalities
+and the clock inequality have the form
+\[
+ (a+bm)u\le v(p)
+\]
+with affine \(v\). Take an upper and a lower bound on \(u\) whose
+denominators have strict constant signs across the closed bin.
+Any such pair bounds the projected length by the positive part of
+their difference. If no pair is used, the enclosing cell gives the
+bound one. A common pair also gives an emptiness test. After clearing
+the two positive denominators the sign of the difference is the sign
+of a function affine separately in \(p\) and \(z\). Nonpositivity at
+the six corners suffices over the product, even over a group of bins
+where the pair remains valid.
+
+After multiplying by \(z\) and absorbing signs and constants into
+\(v\), each term in the difference has the form
+\[
+ G(p,z)=\frac{v(p)z}{aN+bz},\qquad
+ G_{zz}(p,z)=\frac{-2aNb\,v(p)}{(aN+bz)^3},\qquad aN+bz>0 .
+\]
+First expand \(G\) in the barycentric weights exactly. At each vertex
+use the endpoint secant for convex \(G\) and the midpoint tangent for
+concave \(G\). Both dominate throughout the bin. Sum the affine
+bounds for the two terms, then take positive parts at the nodes.
+Convexity of the positive part gives the desired interpolation bound.
+A switch to the cell width bound must cover the whole product.
+Sum the resulting numerators over sources before squaring.
+
+\lead{Rounding and combination.}
+Round upper endpoints toward \(+\infty\), including signed terms.
+For positive denominator \(d\) the exact rule is
+\(\lceil n/d\rceil=-\lfloor -n/d\rfloor\) in unbounded arithmetic.
+After division by \(j,j+1\) round upwards again. Increasing either
+endpoint increases the interpolated envelope pointwise, so the bin
+inequality applies anew to the rounded inputs. Round each nonnegative
+integral contribution upwards. A global bound \(L\) on \(F\) gives
+a bin cap \(L^2/N\). Use either the common cap or the entire triple
+of vertex bounds. Clipping individual vertices can invalidate the
+interpolation. Sum over bins and charts, then combine the two terms
+of pass \(\B\) with their positive coefficients. The same weights
+\(\lambda_i\) apply throughout, so the largest final vertex value
+bounds the cost on \(P\).
+
+\lead{Coverage and arithmetic.}
+At each node every required pass is certified on an ancestor or is
+still active. A local success discharges that pass on the whole node.
+Send every remaining pass to each of the four midpoint children,
+whose union is the parent. Induction from the selected roots proves
+coverage if no active leaf remains. Counts alone cannot prove this.
+The recorded range analysis~\cite{audit} gives a crude accumulator
+bound of \(12582912000000000000>2^{63}-1\). The diagnostic replay
+therefore uses wider sums and checks the signed range at each node.
+Nonnegative increments then control intermediate sums as well.
+This last check depends on the replay.
 \end{document}
