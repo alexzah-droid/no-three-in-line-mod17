@@ -1,6 +1,6 @@
 # No-three-in-line · two-pass mod-17 sweep (English summary)
 
-**Conditional bounds · v5.** Under the ordered-sweep criterion and four normalized bounds at most one, C > 1.568334666 with angular slack above 1.39 × 10⁻⁹. The stronger hypotheses of Section 6 give the improvement below.
+**Conditional bounds · v5.1.** Under the ordered-sweep criterion and four normalized bounds at most one, C > 1.568334666 with angular slack above 1.39 × 10⁻⁹. The stronger hypotheses of Section 6 give the improvement below.
 Russian is the main language of this repository; [README.md](README.md) is the full version.
 
 Let `D(n)` be the largest subset of the `n x n` grid with no three collinear points. Under the external hypotheses listed below, the preprint [paper/mod17.tex](paper/mod17.tex) shows
@@ -39,16 +39,15 @@ A different, earlier construction (see the [Lean 4 project](https://github.com/a
 ## Verify
 
 ```bash
-git clone https://github.com/alexzah-droid/no-three-in-line-mod17.git
-cd no-three-in-line-mod17
-git checkout --detach 0f67a45dd4f0664064bb8aa51b48fce1dfb6100f
+# From a clean v5.1 checkout. For the exact replay kit only:
+# git checkout --detach ecdac51d4b4ab681b3e846c1908aa7a46a0d16fa
 git rev-parse HEAD
 sha256sum -c SHA256SUMS            # shasum -a 256 -c on macOS
 python3 -B verify.py quick         # Python 3.9+, curl; regenerates the tables and the arithmetic
 python3 -B paper/check_source.py   # main numbers, theorem fraction, margins and figure recomputed from, or matched against, mod17.tex
 ```
 
-Use Clang C++20 and `python3 -B verify.py strict --threads 1` for the traversal from the roots with signed 128-bit accumulators. In v5.1, full aliases strict. Only legacy-full requests the historical full traversal. The strict-sample mode tests four individual addresses. The checkout pins the v5 computational kit. Run the source check with its matching manuscript. Read the downloaded code before running it: the manifest checks integrity of a revision, not authorship.
+Use Clang C++20 and `python3 -B verify.py strict --threads 1` for the traversal from the roots with signed 128-bit accumulators. In v5.1, full aliases strict. Only legacy-full requests the historical full traversal. The strict-sample mode tests four individual addresses. The public [v5 snapshot](https://github.com/alexzah-droid/no-three-in-line-mod17/tree/0f67a45dd4f0664064bb8aa51b48fce1dfb6100f) predates the additional LP tests. Build the final PDF from the accompanying v5.1 manuscript. Run the source check with its matching manuscript. Read the downloaded code before running it: the manifest checks integrity of a revision, not authorship.
 
 ## Credits
 

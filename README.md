@@ -2,7 +2,7 @@
 
 [English preprint · LaTeX](paper/mod17.tex) · [Сборка PDF и проверка чисел](paper/README.md)
 
-**Условная нижняя оценка · препринт v5 · 21 декабря 2026 года**
+**Условная нижняя оценка · препринт v5.1 · 21 декабря 2026 года**
 
 [English summary](README.en.md) · [Условия снятия условности](docs/CONDITIONS.md) · [Итоги аудита v2](docs/AUDIT.md) · [Ответ на две рецензии v1](docs/RESPONSE.md) · [Как повторить](docs/REPRODUCE.md)
 

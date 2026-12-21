@@ -16,7 +16,7 @@
 \makeatletter
 \def\ps@note{\def\@oddhead{\small\sffamily\color{ash}Alexander Zakharov\hfil
   Local refinement of a mod-17 sweep}\let\@evenhead\@oddhead
-  \def\@oddfoot{\small\sffamily\color{ash}Preprint\enspace / \enspace 21 December 2026\hfil\thepage}
+  \def\@oddfoot{\small\sffamily\color{ash}Preprint v5.1\enspace / \enspace 21 December 2026\hfil\thepage}
   \let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{note}
@@ -47,7 +47,7 @@
 \raggedbottom
 \begin{document}
 \thispagestyle{empty}
-\noindent{\small\sffamily\color{teal}\bfseries COMBINATORICS\hfill PREPRINT\enspace / \enspace 21 DECEMBER 2026}
+\noindent{\small\sffamily\color{teal}\bfseries COMBINATORICS\hfill PREPRINT v5.1\enspace / \enspace 21 DECEMBER 2026}
 \par\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.8pt}}
 \par\vspace{10pt}
 {\raggedright\color{ink}\fontsize{22}{26}\selectfont\bfseries
@@ -760,7 +760,7 @@ entries of Section~\ref{sec:patch}.
 \end{center}
 
 \lead{Reproduction.}
-For the v5 tables use snapshot \texttt{0f67a45} of~\cite{repo} with Python 3.9+
+For the v5.1 checks use kit \texttt{ecdac51} of~\cite{repo} with Python 3.9+
 and curl. The first command checks the pinned inputs, regenerates
 both tables, verifies line loads and checks log arithmetic. Replace
 \texttt{WORK} by the path it prints. The next two commands check the table arithmetic,
@@ -787,15 +787,15 @@ An alternative geometric calculation made 560 interval comparisons
 at four addresses. These samples leave the uniform angular estimates,
 including their rounding, as hypotheses.
 
-\lead{Checks specific to v5.}
+\lead{Additional checks.}
 The strict sample mode reproduces the four individual peak ratios.
 Its three generated C++ sources match the hashes of the earlier
 wide run. Section~\ref{ind} gives separate bounds on four boxes,
-using a different algorithm. For the finite controls of
-Theorem~\ref{axis} use \texttt{python3 -B paper/check\_axis.py}.
-The pinned kit identifies computational inputs and programs.
-Run the source consistency check from the same checkout as the
-manuscript being checked.
+using a different algorithm. For Theorem~\ref{axis}, run
+\texttt{paper/check\_axis.py} and \texttt{paper/check\_axis\_lp.py}
+with Python. The latter checks 23 rational examples, minimizing corner
+mass among maximizers at fixed scale after checking the free optimum.
+Check the manuscript with its own copy of \texttt{paper/check\_source.py}.
 
 \lead{Acknowledgements.}
 We build on the work of others. The mod-17 sweep, the M85 table and the
@@ -822,7 +822,8 @@ axis bound and extremizer in Proposition~\ref{prop:strip}.
 \href{https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/c6e3a84531843ae1889be87dad06ce40acc25dfb/prime-tail}{Prime-tail certificate}, revision \texttt{c6e3a84}.
 \bibitem{repo} A. Zakharov.
 \emph{Mod-17 witnesses Y77 and Y7}.
-\href{\repo/tree/0f67a45dd4f0664064bb8aa51b48fce1dfb6100f}{Code, patches and arithmetic checks}, revision \texttt{0f67a45} (v5, including the Section~\ref{ind} table check).
+\href{\repo/tree/0f67a45dd4f0664064bb8aa51b48fce1dfb6100f}{Public v5 snapshot}, revision \texttt{0f67a45}.
+Accompanying v5.1 kit: \texttt{ecdac51}.
 \bibitem{audit} A. Zakharov.
 \emph{Mod-17 verification notes}.
 \href{\repo/blob/15bcb335952313f8edf883a1bf3697d626270d7b/docs/AUDIT.md}{Replays and diagnostics} and
@@ -1095,7 +1096,7 @@ For orientation \(u\) the two diagonal children keep \(u\), and the
 offset \((1-u,u)\) receives both orientations. These four half-squares
 have disjoint interiors and fill the parent. The instrumented run checks
 this partition and the remaining mask in the serial reduction.
-The commands \texttt{verify.py strict} and \texttt{verify.py strict-sample} in the accompanying v5 checkout exercise the full and sampled paths respectively. The coverage argument requires completion from the roots, the stated
+The commands \texttt{verify.py strict} and \texttt{verify.py strict-sample} in the pinned kit exercise the full and sampled paths respectively. The coverage argument requires completion from the roots, the stated
 input hashes and the validity of the local bounds at every accepted
 node. A successful test of four individual addresses alone cannot
 establish those conditions.
