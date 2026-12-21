@@ -7,7 +7,10 @@
 Проверочная часть работает на стандартной библиотеке Python 3.9+ без NumPy. Для загрузки нужен curl. Для угловой проверки требуется компилятор C++20 с `__int128`, поддержкой потоков и `-ftrapv`. Испытана сборка на macOS x86_64 с Python 3.9.6 и Apple Clang 21.0.0. Исходная проверяющая программа допускает от одного до четырёх потоков. Не используйте `python -O` и `PYTHONOPTIMIZE`. Каждый запуск создаёт новую рабочую папку, печатает её путь после `WORK` и сохраняет в ней входы и результаты. Выбор папки возможен через `--work-root /path/to/existing/folder`. Случайные числа в проверке не используются.
 
 ```bash
-# В чистом клоне v5.1. Только для повтора на точном снимке программ:
+git clone https://github.com/alexzah-droid/no-three-in-line-mod17.git
+cd no-three-in-line-mod17
+git checkout --detach cccaa85bb9ec3a8b7174192e29335487104a37de
+# Только для повтора на точном снимке программ:
 # git checkout --detach ecdac51d4b4ab681b3e846c1908aa7a46a0d16fa
 git rev-parse HEAD
 shasum -a 256 -c SHA256SUMS

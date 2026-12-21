@@ -39,7 +39,10 @@ A different, earlier construction (see the [Lean 4 project](https://github.com/a
 ## Verify
 
 ```bash
-# From a clean v5.1 checkout. For the exact replay kit only:
+git clone https://github.com/alexzah-droid/no-three-in-line-mod17.git
+cd no-three-in-line-mod17
+git checkout --detach cccaa85bb9ec3a8b7174192e29335487104a37de
+# For the exact replay kit only:
 # git checkout --detach ecdac51d4b4ab681b3e846c1908aa7a46a0d16fa
 git rev-parse HEAD
 sha256sum -c SHA256SUMS            # shasum -a 256 -c on macOS
