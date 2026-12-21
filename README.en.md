@@ -1,6 +1,6 @@
 # No-three-in-line · two-pass mod-17 sweep (English summary)
 
-**Conditional lower bound. Not a published record. Not an unconditional theorem.**
+**Conditional bounds · v5.** Under the ordered-sweep criterion and four normalized bounds at most one, C > 1.568334666 with angular slack above 1.39 × 10⁻⁹. The stronger hypotheses of Section 6 give the improvement below.
 Russian is the main language of this repository; [README.md](README.md) is the full version.
 
 Let `D(n)` be the largest subset of the `n x n` grid with no three collinear points. Under the external hypotheses listed below, the preprint [paper/mod17.tex](paper/mod17.tex) shows

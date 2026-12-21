@@ -62,10 +62,11 @@ costs of earlier receivers. We give an integer grid refinement that
 preserves the sweep order, including ties. For the mod-17 construction
 of radon\_spectrist this lets us reuse a coarse certificate and check
 a seven-cell correction at twice the resolution, starting from 198
-receiver triangles. The resulting conditional lower bound for
-\(\liminf D(n)/n\) exceeds \(1.568334667657704\).
-The hypotheses are an ordered-sweep criterion and four uniform
-angular estimates. Separately, we solve a linear extremal problem.
+receiver triangles. Under the ordered-sweep criterion and four
+normalized angular bounds of at most one, we obtain
+\(\liminf D(n)/n>1.568334666\) with angular slack above
+\(1.39\cdot10^{-9}\). The sharper bounds give \(1.568334667657704\)
+as a strict lower bound. Separately, we solve a linear extremal problem.
 Fixing the inner \(92\times92\) square of Y77 up to scale, we find
 that the largest mass allowed by the line tests is
 \(361423861/230299656\), even with arbitrary densities outside.
@@ -78,9 +79,10 @@ suggests separating the cost of checking an improvement from that of
 checking the entire table.
 
 \begin{theorem}[Conditional lower bound]\label{thm:main}
-Assume the ordered-sweep criterion of Prellberg~\cite[Theorem 2]{pre}
-and the validity of the uniform angular upper bounds specified in
-Section~\ref{sec:angles} for the three finite computations. Then
+Assume the ordered-sweep criterion of Prellberg~\cite[Theorem 2]{pre}.
+If the four normalized costs in Section~\ref{sec:angles} are at most
+one on their respective regions, then \(C>1.568334666\).
+With the sharper upper bounds in that section we obtain
 \[
   C\ \ge\ \frac{144537722971334025348082073}{92160000000000000000000000}
      \ >\ 1.568334667657704 .
@@ -683,7 +685,7 @@ passes go to all four children. With \(R\) roots, \(V\) visits and
 that the children partition the parent and each accepted bound hold
 throughout~its~triangle.
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\begin{proof}[Proof of Theorem~\ref{thm:main}, sharper bounds]
 Lemma~\ref{lem:local} transfers the M85 pass-\(\A\) bound everywhere
 and its pass-\(\B\) bound through time \(1.980001\) to Y77.
 The first local computation covers the remaining receivers of Y77.
@@ -714,7 +716,7 @@ Taking the lower limit gives the rational number in the theorem.
 \end{proof}
 
 \begin{corollary}[Stability under weaker angular bounds]
-Retain the ordered-sweep criterion and replace all four right-hand
+For the first assertion of Theorem~\ref{thm:main}, retain the criterion and replace all four right-hand
 sides of Section~\ref{sec:angles} by \(1\), on the same regions.
 Then \(C>1.568334666\).
 \end{corollary}
