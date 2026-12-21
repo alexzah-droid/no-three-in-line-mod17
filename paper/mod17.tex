@@ -760,7 +760,7 @@ entries of Section~\ref{sec:patch}.
 \end{center}
 
 \lead{Reproduction.}
-For the v5 computations use the pinned kit \texttt{041c589} of~\cite{repo} with Python 3.9+
+For the v5 tables use snapshot \texttt{0f67a45} of~\cite{repo} with Python 3.9+
 and curl. The first command checks the pinned inputs, regenerates
 both tables, verifies line loads and checks log arithmetic. Replace
 \texttt{WORK} by the path it prints. The next two commands check the table arithmetic,
@@ -822,7 +822,7 @@ axis bound and extremizer in Proposition~\ref{prop:strip}.
 \href{https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/c6e3a84531843ae1889be87dad06ce40acc25dfb/prime-tail}{Prime-tail certificate}, revision \texttt{c6e3a84}.
 \bibitem{repo} A. Zakharov.
 \emph{Mod-17 witnesses Y77 and Y7}.
-\href{\repo/tree/041c58924d659f3a4d139c35b4af35bb92f2946b}{Code, patches and arithmetic checks}, revision \texttt{041c589} (pinned verification kit, including the strict root-count check).
+\href{\repo/tree/0f67a45dd4f0664064bb8aa51b48fce1dfb6100f}{Code, patches and arithmetic checks}, revision \texttt{0f67a45} (v5, including the Section~\ref{ind} table check).
 \bibitem{audit} A. Zakharov.
 \emph{Mod-17 verification notes}.
 \href{\repo/blob/15bcb335952313f8edf883a1bf3697d626270d7b/docs/AUDIT.md}{Replays and diagnostics} and
@@ -953,8 +953,10 @@ no sampling or restart. The argument assumes exact integer operations
 within the ranges discussed below. It gives checks on the code and
 its outputs, without assuming that arbitrary executions satisfy them.
 
-\lead{Coordinates and selection (lines 122--188, 451--535).}
-Here \(D,N\) denote \texttt{d}, \texttt{n} and \(R=8\).
+\lead{Coordinates and selection.}
+Line 119 rejects equal ticks at all three vertices of either cell
+triangle. Thus each affine piece has nonzero gradient and each level
+set has area zero. In lines 122--188 and 451--535, \(D,N\) denote \texttt{d}, \texttt{n} and \(R=8\).
 In \texttt{get}, let \(l,r\) be the two local numerators modulo \(D\),
 allowing \(D\) on the far boundary. The three coefficients
 \(D-\max(l,r),\min(l,r),|l-r|\) sum to \(D\). The third vertex is
@@ -1100,7 +1102,9 @@ establish those conditions.
 \newpage
 \sect{An independent bound by column jumps}\label{ind}
 \noindent We give a second test on selected receiver squares. It uses
-neither the M83 clipping code nor its barycentric envelopes.
+neither M83 clipping nor its envelopes. Both densities and the clock
+are invariant under transposition. Thus swapping receiver coordinates
+reuses the same fields for the steep charts.
 In grid coordinates take a closed square of side \(1/D\) with lower
 corner \((x,y)/D\), where \(D,x,y\) are integers, \(D>0\) and \(0\le x,y<KD\). A clock diagonal
 can cross its interior only along its own diagonal, so the maximum

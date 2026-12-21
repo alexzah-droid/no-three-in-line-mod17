@@ -42,6 +42,9 @@ def envelope(fields, stage, x, y, d, n, kernel=None):
     """Cover the entire closed receiver square with lower corner (x,y)/d.
     n bins per octant. All quantities are integer.
     """
+    for field in fields:
+        if field != [list(col) for col in zip(*field)]:
+            raise ValueError("transposition symmetry")
     X, Y, T = fields
     k = len(X)
     if not (0 <= x < k*d and 0 <= y < k*d and min(d,n)>0 and stage in ("A","B")):

@@ -41,7 +41,7 @@ A different, earlier construction (see the [Lean 4 project](https://github.com/a
 ```bash
 git clone https://github.com/alexzah-droid/no-three-in-line-mod17.git
 cd no-three-in-line-mod17
-git checkout --detach 041c58924d659f3a4d139c35b4af35bb92f2946b
+git checkout --detach 0f67a45dd4f0664064bb8aa51b48fce1dfb6100f
 git rev-parse HEAD
 sha256sum -c SHA256SUMS            # shasum -a 256 -c on macOS
 python3 -B verify.py quick         # Python 3.9+, curl; regenerates the tables and the arithmetic
