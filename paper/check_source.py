@@ -65,10 +65,10 @@ def verify_numbers(tex):
     require(slack > Fraction(56, 10**19) and "56\\cdot10^{-19}" in flat, "risk slack")
     require(Fraction("3.14159265358979323846") < pi_minus < Fraction("3.14159265358979323846265"), "pi lower approximation")
     # Proposition 5: the strip cap.
-    cap = Fraction(72000000, 71959657) * Fraction(1292162340, 921600000) + Fraction(16, 96)
-    require(cap == Fraction(774469433, 493437648) and cap < Fraction("1.569538595483") < Fraction(157, 100),
+    cap = Fraction(19200000, 19191638) * Fraction(1292162340, 921600000) + Fraction(16, 96)
+    require(cap == Fraction(361423861, 230299656) and cap < Fraction("1.569363442732") < Fraction(157, 100),
             "strip cap")
-    require("774469433}{493437648" in flat and "1.569538595483" in tex, "strip cap in the text")
+    require("361423861}{230299656" in flat and "1.569363442732" in tex, "strip cap in the text")
     # Section 7: root counts and the 2x relation to the half-square counts.
     require("3\\,614" in tex or "3 614" in flat or "3614" in flat, "root count Y77")
     require(Fraction(3614, 2) == 1807 and 396 // 2 == 198, "half counts")

@@ -526,35 +526,66 @@ Field & \(h_0\) & Tested & Maximum for \(h<h_0\) & Bound for \(h\ge h_0\)\\
 \noindent These are unscaled values for Y7. The largest is \(2499/1250\).
 The same maximum holds for M85 and Y77.
 
-\begin{proposition}[An outer-strip bound]\label{prop:strip}
-Let \(U,V\) be nonnegative integrable fields on the unit square, with
-scale absorbed. On \([0,92/96)^2\) require \((U,V)=\alpha(X,Y)_{\Yc}\)
-pointwise for one \(\alpha\ge0\). If the loads of Section~\ref{sec:passes}
-for \(U,V\) with \(s=1\) exist and are at most \(2\), then
+\newpage
+\lead{Sharpness for a fixed interior.}
+How much mass could we add by changing only the two outer strips?
+We allow arbitrarily fine changes and impose only the line tests.
+
+\begin{proposition}[Sharp outer-strip bound]\label{prop:strip}
+Let \(U,V\) be nonnegative integrable fields on the unit square with
+well-defined line loads at most \(2\) as in Section~\ref{sec:passes}
+with \(s=1\). Require \((U,V)=\alpha(X,Y)_{\Yc}\) pointwise on
+\([0,92/96)^2\) for one \(\alpha\ge0\). Then
 \[
- \m:=\int_{\sq}(U+V)\le\frac{774469433}{493437648}<1.569538595483 .
+ \max\m=\frac{361423861}{230299656}<1.569363442732,
+ \qquad \m=\int_{\sq}(U+V).
 \]
 \end{proposition}
 \begin{proof}
-In coarse grid units the chord \(5x+3y=175\) lies in the fixed square.
-Its direction \((3,-5)\) satisfies \(3+4(-5)=-17\). Parametrize by
-\((3t,175/3-5t)\), \(0\le t\le175/15\). Every cell crossing occurs at
-a multiple of \(1/15\). Evaluating \(17X\) at the 175 midpoints and
-dividing the sum by \(15\cdot96\) gives \(71959657/36000000\) before
-scaling. Hence \(\alpha\le72000000/71959657\).
-
-The fixed square has height sum \(1\,292\,162\,340\). Integrate the
-ordinary axis bounds over two strips of width \(4/96\). Counting their
-overlap twice can only increase the result. Thus
+Write \(r_i=10^5\sum_{j<92}(X_{ij}+Y_{ij})\) for Y77, \(0\le i<92\).
+Summing the integer heights gives
 \[
- \m\le\frac{72000000}{71959657}\cdot
-        \frac{1292162340}{921600000}+\frac{16}{96}.
- \qedhere
+ A=\max_i r_i=r_1=19191638,\qquad R=\sum_i r_i=1292162340.
 \]
+The vertical line \(x=1.5/96\) alone forces
+\(\alpha A/(96\cdot10^5)\le2\). Integrate the vertical bounds over
+the right strip and the horizontal bounds over the top strip. The
+corner is counted twice and has nonnegative mass. Hence
+\[
+ \m\le\frac{19200000}{A}\frac{R}{96^2\cdot10^5}+\frac{16}{96}.
+\]
+For equality take \(\alpha=19200000/A\) and \(B=92A-R=473468356\).
+Outside the fixed square set \(U=0\) and set \(V=0\) except on
+the following half-open cells of the original grid:
+\[
+ V_{ij}=V_{ji}=192(A-r_i)/B,\qquad i<92\le j<96.
+\]
+Each outer row now has load \(2\). Each inner row gains
+\(8(A-r_i)/B\le 2(A-r_i)/A\) since \(B\ge4A\).
+Symmetry gives the column tests. The corner is empty.
+
+For completeness the remaining tests are given below. For each field
+sum the strip maxima and divide by \(96h_0\) for the last column.
+For the preceding column enumerate coprime pairs with \(a>0\),
+\(b\ne0\), \(h<h_0\), filter by the residue rule and maximize over
+integer knots as above. The script \texttt{paper/check\_optimum.py}
+implements these finite sums.
+\begin{center}\small
+\begin{tabular}{lrrll}
+\toprule
+Field & \(h_0\) & Pairs & Peak below \(h_0\) & Tail bound\\
+\midrule
+\(U+V\)&3&6&\(19191302/9595819\)&\(2162056828434257/1135829161600891\)\\
+\(17U\)&11&8&\(287838628/143937285\)&\(207385074/105554009\)\\
+\(17V/16\)&3&0&---&\(92674632190009891/54519799756842768\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+All bounds are below \(2\), proving feasibility and equality.
 \end{proof}
-\noindent This obstruction is independent of the clock and mesh in the
-strips. Y7 changes the interior of this square, so the proposition does
-not limit all refinements or give an upper bound on \(C\).
+\noindent With strict line bounds the same supremum follows by scaling
+down. Angular feasibility of this extension is open. All seven Y7 edits
+lie inside the fixed square. The proposition gives no upper bound on \(C\).
 
 \newpage
 \sect{What the angular computations must certify}\label{sec:angles}
