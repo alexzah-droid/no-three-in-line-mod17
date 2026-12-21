@@ -26,7 +26,7 @@ def manifest():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["strict", "strict-sample", "quick", "smoke", "refined", "parent", "tails", "base", "full"])
+    parser.add_argument("mode", choices=["strict", "strict-sample", "quick", "smoke", "refined", "parent", "tails", "base", "full", "legacy-full"])
     parser.add_argument("--source", type=Path, help="Local copy of lower-bound-1.5682883")
     parser.add_argument("--threads", type=int, default=2, choices=range(1, 5))
     parser.add_argument("--work-root", type=Path, help="Existing, writable parent for a new run directory")
@@ -45,15 +45,17 @@ def main():
     audit.run(work)
     controls(work)
     sys.stdout.flush()
-    if args.mode in ("strict", "strict-sample"):
+    all_trees = ("y7", "y77", "base")
+    strict = {"strict": all_trees, "full": all_trees, "strict-sample": all_trees,
+              "base": ("base",), "refined": ("y7",), "parent": ("y77",),
+              "tails": ("y7", "y77")}
+    if args.mode in strict:
         import trace as replay
-        for label in ("y7", "y77", "base"):
+        for label in strict[args.mode]:
             replay.run(work, label, args.threads, sample=args.mode == "strict-sample")
         print("DONE", args.mode)
         return
-    modes = {"quick": [], "smoke": ["y7", "y77"], "refined": ["y7"],
-             "parent": ["y77"], "tails": ["y7", "y77"], "base": ["base"],
-             "full": ["y7", "y77", "base"]}
+    modes = {"quick": (), "smoke": ("y7", "y77"), "legacy-full": all_trees}
     files = {"base": ("base/m83_verify_int128.cpp", "base/m85_p17_cert_final_96.dat",
                       work / "base/replays/h4_ubsan_32t_replay.log"),
              "y77": ("verify77.cpp", "y77.dat", ROOT / "logs/y77.log"),

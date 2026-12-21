@@ -48,7 +48,7 @@ python3 -B verify.py quick         # Python 3.9+, curl; regenerates the tables a
 python3 -B paper/check_source.py   # main numbers, theorem fraction, margins and figure recomputed from, or matched against, mod17.tex
 ```
 
-`verify.py full --threads 3` additionally recomputes the angular bounds from the roots (C++20 compiler with 128-bit integers). For the instrumented run use Clang and python3 -B verify.py strict --threads 1. The strict-sample mode tests four individual addresses. The checkout pins the v5 computational kit. Run the source check with its matching manuscript. Read the downloaded code before running it: the manifest checks integrity of a revision, not authorship.
+Use Clang C++20 and `python3 -B verify.py strict --threads 1` for the traversal from the roots with signed 128-bit accumulators. In v5.1, full aliases strict. Only legacy-full requests the historical full traversal. The strict-sample mode tests four individual addresses. The checkout pins the v5 computational kit. Run the source check with its matching manuscript. Read the downloaded code before running it: the manifest checks integrity of a revision, not authorship.
 
 ## Credits
 
