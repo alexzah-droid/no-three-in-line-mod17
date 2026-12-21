@@ -632,7 +632,7 @@ convex interpolation in position and slope. For a negative coefficient
 \(c\), either \(0\) or \(ch\) bounds \(c[h]_+\) from above. One choice
 must work across the product of triangle and slope interval. Partly
 visible cells also require clipping by the clock half-plane. Details
-of these bounds, including the first slope interval, are in~\cite{audit}.
+of these bounds, including the first slope interval, appear in Section~\ref{app} and~\cite{audit}.
 
 \lead{Why the interpolation matters.}
 For a bin \(Nm=j+t\), \(j\ge1,\ 0\le t\le1\), an interpolated
@@ -824,4 +824,118 @@ cellwise constancy in Lemma~\ref{lem:reduce}.
 \href{\repo/blob/15bcb335952313f8edf883a1bf3697d626270d7b/docs/GEOMETRY.md}{geometry of the envelopes}, revision \texttt{15bcb33}.
 \end{thebibliography}
 \endgroup
+\newpage
+\sect{Appendix. A sufficient certificate on one triangle}\label{app}
+\noindent This appendix derives a local test and the rule for composing
+tests. The computational hypothesis in Section~\ref{sec:angles} requires
+that the actual traces implement these rules with valid upper bounds.
+
+\lead{Local test.}
+Use grid coordinates in one chart. Let \(P\) be a receiver triangle,
+\(p=\sum_i\lambda_i p_i\), and \(z=Nm=j+t\), \(0\le t\le1\).
+Write \(F\) for the nonnegative projected chord integral, in physical
+units, of one of the fields entering a square in the cost. For \(j>0\)
+it suffices to supply nonnegative endpoints \(a_i,b_i\) such that
+\[
+ zF(p,z)\le\sum_i\lambda_i\big((1-t)ja_i+t(j+1)b_i\big).
+\]
+Indeed, division by \(z\), Jensen's inequality and Section~\ref{sec:angles}
+bound the integral of \(F^2\) over the bin by
+\[
+ \frac1N\sum_i\lambda_i
+ \left(\frac{a_i^2+a_ib_i+b_i^2}{3}
+       +\frac{b_i(b_i-a_i)_+}{3j}\right).
+\]
+The following construction supplies the endpoints. All source
+contributions are weighted by their densities and divided by the grid
+size \(K\) when converting projected lengths to physical units.
+
+\lead{Source selection.}
+For a causal field, include a whole cell if its maximum clock value is
+at most the minimum on \(P\). Discard it if its minimum is at least
+the maximum on \(P\). In the remaining cells split along the clock
+diagonal and enlarge the strict prefix to a closed half-plane.
+These tests use extrema at vertices. For the complete first field
+in the second pass all cells are included. If coordinate differences
+from receiver to source lie in \([a,b]\times[f,g]\), intersection
+requires \(bm\ge f\) and \(am\le g\). Reject a bin only if no slope
+can satisfy both, disregarding isolated endpoints of measure zero.
+
+\lead{The bin at zero.}
+For \(0\le m\le 1/N\), every source ordinate is within \(K/N\) of
+the receiver ordinate. In each column take the largest possible
+density among rows meeting the vertical projection of \(P\) expanded
+by \(K/N\) on both sides, using zero for an empty set. A line projects
+to length at most one per column. The sum of these maxima divided by
+\(K\) therefore bounds \(F\) throughout the bin. Square this common
+bound and divide by \(N\). No division by the slope occurs.
+
+\lead{Whole cells at positive slope.}
+Intersect the vertical extent of a cell with the vertical projection
+of the line segment in its column. The overlap is \(m\) times the
+projected length. It is the alternating sum of the four positive parts
+in Section~\ref{sec:angles}, with signs \(-,+,-,+\) counterclockwise
+from the lower left. Multiply by \(N\) to obtain the numerator for
+\(z\). Interpolate positive terms successively over \(P\) and the bin.
+For each negative term use a single affine-in-each-variable upper
+bound throughout the product. Choosing the smaller bound separately
+at each of the six nodes could underestimate the interior.
+
+\newpage
+\lead{Partly visible cells.}
+Parametrize a source point by \(p+(u,mu)\). The three edge inequalities
+and the clock inequality have the form
+\[
+ (a+bm)u\le v(p)
+\]
+with affine \(v\). Take an upper and a lower bound on \(u\) whose
+denominators have strict constant signs across the closed bin.
+Any such pair bounds the projected length by the positive part of
+their difference. If no pair is used, the enclosing cell gives the
+bound one. A common pair also gives an emptiness test. After clearing
+the two positive denominators the sign of the difference is the sign
+of a function affine separately in \(p\) and \(z\). Nonpositivity at
+the six corners suffices over the product, even over a group of bins
+where the pair remains valid.
+
+After multiplying by \(z\) and absorbing signs and constants into
+\(v\), each term in the difference has the form
+\[
+ G(p,z)=\frac{v(p)z}{aN+bz},\qquad
+ G_{zz}(p,z)=\frac{-2aNb\,v(p)}{(aN+bz)^3},\qquad aN+bz>0 .
+\]
+First expand \(G\) in the barycentric weights exactly. At each vertex
+use the endpoint secant for convex \(G\) and the midpoint tangent for
+concave \(G\). Both dominate throughout the bin. Sum the affine
+bounds for the two terms, then take positive parts at the nodes.
+Convexity of the positive part gives the desired interpolation bound.
+A switch to the cell width bound must cover the whole product.
+Sum the resulting numerators over sources before squaring.
+
+\lead{Rounding and combination.}
+Round upper endpoints toward \(+\infty\), including signed terms.
+For positive denominator \(d\) the exact rule is
+\(\lceil n/d\rceil=-\lfloor -n/d\rfloor\) in unbounded arithmetic.
+After division by \(j,j+1\) round upwards again. Increasing either
+endpoint increases the interpolated envelope pointwise, so the bin
+inequality applies anew to the rounded inputs. Round each nonnegative
+integral contribution upwards. A global bound \(L\) on \(F\) gives
+a bin cap \(L^2/N\). Use either the common cap or the entire triple
+of vertex bounds. Clipping individual vertices can invalidate the
+interpolation. Sum over bins and charts, then combine the two terms
+of pass \(\B\) with their positive coefficients. The same weights
+\(\lambda_i\) apply throughout, so the largest final vertex value
+bounds the cost on \(P\).
+
+\lead{Coverage and arithmetic.}
+At each node every required pass is certified on an ancestor or is
+still active. A local success discharges that pass on the whole node.
+Send every remaining pass to each of the four midpoint children,
+whose union is the parent. Induction from the selected roots proves
+coverage if no active leaf remains. Counts alone cannot prove this.
+The recorded range analysis~\cite{audit} gives a crude accumulator
+bound of \(12582912000000000000>2^{63}-1\). The diagnostic replay
+therefore uses wider sums and checks the signed range at each node.
+Nonnegative increments then control intermediate sums as well.
+This last check depends on the replay.
 \end{document}
